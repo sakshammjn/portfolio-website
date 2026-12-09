@@ -327,6 +327,48 @@ html.light {
 }
 
 /* ------------------------------------------------------------------ *
+ * Blog ThemePicker (`::themes`) — picks one of Omarchy's themes for the
+ * post's terminals and code. The picker writes the palette to <html> as
+ * --om-* properties plus data-omarchy-theme; every `.code-skin` element
+ * (CodeBlock, TerminalReplay, the Omarchy half of `::desktops`) then
+ * remaps the site's own colour tokens to it, so their existing text-fg /
+ * text-accent / border-line utilities follow with no per-component code.
+ * fg-faint is mixed from the theme's fg and background, so labels keep
+ * readable contrast whatever the theme's comment colour is.
+ * ------------------------------------------------------------------ */
+/* The Omarchy half of `::desktops` stays dark even on the light site theme
+   until a theme is picked (the rule below outranks this one). */
+.om-screen {
+  --color-ink: #0a0a0b;
+  --color-surface: #16161b;
+  --color-fg: #ededf0;
+  --color-fg-muted: #9a9aa3;
+  --color-fg-faint: #797981;
+  --color-line: #ffffff24;
+}
+html[data-omarchy-theme] .code-skin {
+  --color-ink: var(--om-ink);
+  --color-surface: var(--om-surface);
+  --color-line: var(--om-line);
+  --color-fg: var(--om-fg);
+  --color-fg-muted: var(--om-fg);
+  /* 72% keeps ≥ 4.5:1 for all seven themes (Everforest is the lowest, 4.63). */
+  --color-fg-faint: color-mix(in srgb, var(--om-fg) 72%, var(--om-ink));
+  --color-accent: var(--om-accent);
+  --color-accent-soft: var(--om-soft);
+  background-color: var(--om-ink);
+  color: var(--om-fg);
+}
+.code-skin {
+  transition: background-color 0.3s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .code-skin {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------------------ *
  * Theme switch — diagonal wipe reveal.
  * The View Transitions API (driven from CommandPalette's applyTheme)
  * captures the outgoing palette and the incoming one as two stacked

@@ -29,12 +29,15 @@ export function slugify(text: string): string {
 /** Flatten markdown to speakable prose for read-aloud. */
 export function toPlainText(md: string): string {
   return md
-    // Embeds are visual. A phrase is spoken (the line, then its meaning);
-    // the rest are skipped, as the prose around them already says it.
+    // Embeds are visual. A phrase is spoken (the line, then its meaning), a
+    // warning and a screen message are spoken as their text; the rest are
+    // skipped, as the prose around them already says it.
     .replace(/^::phrase\s+(.*)$/gm, (_, args: string) => {
       const [, line = '', meaning = ''] = args.split('|').map((s) => s.trim())
       return `${line}\n\n${meaning}`
     })
+    .replace(/^::warning\s+(.*)$/gm, '$1')
+    .replace(/^::screen\s+(.*)$/gm, (_, args: string) => args.split('|').pop()!.trim())
     .replace(/^::.*$/gm, '')
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/`([^`]+)`/g, '$1')
@@ -120,7 +123,7 @@ function parseInline(text: string): ReactNode[] {
 
 /**
  * A section opener in the home page's chapter voice: a hairline rule, the
- * `{ 01 }` brace label (numbered like the Contents list and SectionRail),
+ * `{ 01 }` brace label (numbered like SectionRail's panel),
  * then the heading itself, larger than body copy so a new section reads as
  * one at a glance. The label is decorative (aria-hidden), so the heading's
  * accessible name stays just its text.
@@ -245,29 +248,42 @@ export function Markdown({ source }: { source: string }): ReactNode {
       continue
     }
 
-    // Ordered / unordered lists.
+    // Ordered / unordered lists — set in the paragraphs' own size and rhythm,
+    // with the markers (mono 01, 02… or a faint dash) in a quiet gutter. From
+    // `sm` up the gutter hangs into the margin, so list text lines up with
+    // the paragraphs around it instead of stepping in; on phones, where
+    // there's no margin to spare, it sits just inside.
     const ordered = /^\d+\.\s+/.test(line)
     if (ordered || /^[-*]\s+/.test(line)) {
       const items: ReactNode[] = []
       const re = ordered ? /^\d+\.\s+/ : /^[-*]\s+/
       while (i < lines.length && re.test(lines[i])) {
+        const n = items.length
         items.push(
-          <li key={items.length} className="pl-1.5">
-            {parseInline(lines[i].replace(re, ''))}
+          <li
+            key={n}
+            className="grid grid-cols-[1.75rem_1fr] items-baseline sm:-ml-10 sm:grid-cols-[2.5rem_1fr]"
+          >
+            <span
+              aria-hidden
+              className="select-none font-mono text-[11px] tabular-nums tracking-wider text-fg-faint"
+            >
+              {ordered ? String(n + 1).padStart(2, '0') : '–'}
+            </span>
+            <span>{parseInline(lines[i].replace(re, ''))}</span>
           </li>,
         )
         i++
       }
       const cls =
-        'my-6 ml-5 flex flex-col gap-2 text-lg leading-relaxed text-fg/85 ' +
-        (ordered ? 'list-decimal' : 'list-disc')
+        'my-7 flex list-none flex-col gap-3 text-[1.15rem] leading-[1.75] text-fg/85'
       blocks.push(
         ordered ? (
-          <ol key={key++} className={cls} style={{ listStyleType: 'decimal' }}>
+          <ol key={key++} className={cls}>
             {items}
           </ol>
         ) : (
-          <ul key={key++} className={cls} style={{ listStyleType: 'disc' }}>
+          <ul key={key++} className={cls}>
             {items}
           </ul>
         ),

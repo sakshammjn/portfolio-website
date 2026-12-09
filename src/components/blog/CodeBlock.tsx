@@ -65,7 +65,8 @@ export function CodeBlock({ code, lang }: { code: string; lang?: string }) {
   }
 
   return (
-    <div className="my-8 overflow-hidden border border-line">
+    // code-skin: recoloured when a reader picks an Omarchy theme (::themes).
+    <div className="code-skin my-8 overflow-hidden border border-line">
       <div className="flex items-center justify-between border-b border-line px-4 py-2">
         <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-fg-faint">
           {lang || 'code'}

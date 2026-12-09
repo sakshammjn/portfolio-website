@@ -7,12 +7,12 @@ import { useEffect, useState, type MouseEvent } from 'react'
  * being read is a longer ember tick; sections already read sit a shade
  * brighter than those still to come, so the rail doubles as progress.
  * Hover (or tab into) the rail and a frosted panel opens beside it, naming
- * each section with the same numbering as the inline Contents; a click
- * glides to that heading.
+ * each section with the same { 01 } numbering as the headings; a click
+ * glides to that heading. It's the post's only contents (the inline list
+ * was removed on 2026-12-09).
  *
  * Wide screens only (lg+), where the article leaves a gutter for it. It
- * fades in once the reader is past the header, so it never doubles up with
- * the Contents list at the top. Transform and opacity only.
+ * fades in once the reader is past the header. Transform and opacity only.
  */
 
 const SHOW_AFTER = 320 // px scrolled before the rail fades in

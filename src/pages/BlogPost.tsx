@@ -7,7 +7,6 @@ import { ClickSpark } from '@/components/effects/ClickSpark'
 import { TabTease } from '@/components/effects/TabTease'
 import { ThemeWipeChaser } from '@/components/effects/ThemeWipeChaser'
 import { Markdown, getHeadings, toPlainText } from '@/lib/markdown'
-import { TableOfContents } from '@/components/blog/TableOfContents'
 import { SectionRail } from '@/components/blog/SectionRail'
 import { ReadAloud } from '@/components/blog/ReadAloud'
 import { SelectionTools } from '@/components/blog/SelectionTools'
@@ -16,9 +15,10 @@ import { Subscribe } from '@/components/blog/Subscribe'
 /**
  * The native blog reader — a hand-built, dependency-free reading view at
  * /blogs/<slug>, in the site's editorial voice. Renders Markdown to real
- * nodes, with a contents list for long posts, a copy/anchor on each heading,
- * read-aloud, select-to-define / copy-a-line, and the critter reading along
- * the bottom edge. Prev/next posts close it out.
+ * nodes, with a section rail on wide screens (no inline contents list; the
+ * owner removed it on 2026-12-09 in favour of the rail), a copy/anchor on
+ * each heading, read-aloud, select-to-define / copy-a-line, and the critter
+ * reading along the bottom edge. Prev/next posts close it out.
  */
 /** A hand-drawn ember wave — the visual full stop before the subscribe box.
  *  Stretches to full width; the stroke stays constant via non-scaling-stroke. */
@@ -102,7 +102,6 @@ export function BlogPostPage({ post }: { post: BlogPost }) {
           </p>
         </header>
 
-        <TableOfContents headings={headings} />
         <SectionRail headings={headings} />
 
         {/* Body — rendered plainly (not scroll-revealed): reading text should
