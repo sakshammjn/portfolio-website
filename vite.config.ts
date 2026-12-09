@@ -60,6 +60,8 @@ interface PageHead {
   title: string
   description: string
   type?: 'website' | 'article'
+  /** Share image as a root path in public/; the site-wide og-image.png if unset. */
+  image?: string
 }
 
 /**
@@ -88,6 +90,7 @@ const routeHeads: PageHead[] = [
         title: `${p.title} — Saksham Mahajan`,
         description: p.blurb,
         type: 'article',
+        image: p.ogImage,
       }),
     ),
 ]
@@ -141,6 +144,11 @@ function perRouteHeads(): Plugin {
         html = swap(html, metaTag('property', 'og:url'), url)
         html = swap(html, metaTag('name', 'twitter:title'), title)
         html = swap(html, metaTag('name', 'twitter:description'), description)
+        if (page.image) {
+          const image = xmlEscape(SITE + page.image)
+          html = swap(html, metaTag('property', 'og:image'), image)
+          html = swap(html, metaTag('name', 'twitter:image'), image)
+        }
 
         this.emitFile({
           type: 'asset',

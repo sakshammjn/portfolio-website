@@ -58,6 +58,10 @@ export interface BlogPost {
   href: string
   /** Set true for posts hosted elsewhere — renders an ↗ on hover. */
   external?: boolean
+  /** Optional share card for this post: a 1200×630 PNG in public/, as a
+   *  root path (e.g. '/og/<slug>.png'). The build puts it in the post's
+   *  og:image / twitter:image; without it, shares use /og-image.png. */
+  ogImage?: string
 }
 
 export interface SocialLink {
@@ -379,6 +383,7 @@ export const blogPosts: BlogPost[] = [
     date: 'Dec 2026',
     readMins: 16,
     href: '/blogs/omarchy-dual-boot',
+    ogImage: '/og/omarchy-dual-boot.png',
     // ✏️ "::" lines are figures (blog/Embed.tsx); their words, and the quoted
     //    tweets, live in blogFigures / tweets further down this file.
     body: `At 9:30 on a Tuesday night, I decided to install Linux next to Windows on my laptop. At 1:26 AM, the installer told me it had finished in 21.65 seconds.
