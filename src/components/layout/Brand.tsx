@@ -19,6 +19,8 @@ const menuLinks: Array<{
 }> = [
   { label: 'Home', href: '/' },
   { label: 'Blogs', href: '/blogs' },
+  // Small interactive demos (first planned: post-quantum key exchange).
+  { label: 'Lab', href: '/lab', soon: true },
 ]
 
 /**
