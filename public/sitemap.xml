@@ -8,9 +8,15 @@
   </url>
   <url>
     <loc>https://sakshammjn.dev/blogs</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://sakshammjn.dev/blogs/omarchy-dual-boot</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://sakshammjn.dev/blogs/hello-namaste-bonjour-privet</loc>
