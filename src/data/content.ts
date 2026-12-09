@@ -1001,7 +1001,7 @@ export const blogFigures: {
       { time: '1:24 am', text: 'Patch two.' },
       { time: '1:26 am', text: 'Installed in 21.65 seconds.', kind: 'win' },
       { time: '1:53 am', text: 'Boot menu fixed.' },
-      { time: '2:12 am', text: 'Tweeted about it.', href: 'https://x.com/sakshammjn/status/2130404089351852215' },
+      { time: '2:18 am', text: 'Tweeted about it.', href: 'https://x.com/sakshammjn/status/2130404089351852215' },
       { time: '2:30 am', text: 'Sleep.' },
     ],
   },
