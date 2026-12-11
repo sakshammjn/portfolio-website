@@ -13,12 +13,15 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'check = test key + subscriber counts · draft = draft only · send = email it now'
+        description: 'check = test key + subscriber counts · test = preview to one address · draft = draft only · send = email all subscribers'
         type: choice
-        options: [check, draft, send]
+        options: [check, test, draft, send]
         default: check
       slug:
         description: 'post slug (for draft / send), e.g. omarchy-dual-boot'
+        required: false
+      to:
+        description: 'test mode only: the single address that gets the preview'
         required: false
 
 concurrency: newsletter
@@ -38,4 +41,5 @@ jobs:
           BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
           MODE: ${{ github.event_name == 'push' && 'new' || inputs.mode }}
           SLUG: ${{ inputs.slug }}
+          TO: ${{ inputs.to }}
           BEFORE_SHA: ${{ github.event.before }}

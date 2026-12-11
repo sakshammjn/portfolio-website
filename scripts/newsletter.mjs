@@ -6,12 +6,14 @@
  *                      live on the site, then send one email per post
  *   draft  (manual)    create a Buttondown draft for SLUG — nothing is sent
  *   send   (manual)    send SLUG now (e.g. to announce an older post)
+ *   test   (manual)    draft SLUG and send that draft ONLY to TO — a preview
+ *                      in your own inbox; subscribers get nothing
  *   check  (manual)    verify the API key and print subscriber counts by
  *                      type — counts only, never addresses
  *
  * Never sends the same post twice: before sending it looks for an existing
  * Buttondown email with the same subject. Node ≥ 22.18, no dependencies.
- * Env: BUTTONDOWN_API_KEY, MODE, SLUG, BEFORE_SHA.
+ * Env: BUTTONDOWN_API_KEY, MODE, SLUG, TO, BEFORE_SHA.
  */
 import fs from 'node:fs'
 import os from 'node:os'
@@ -102,6 +104,16 @@ if (mode === 'check') {
     const page = await api('GET', `/subscribers?type=${type}`).catch((e) => ({ error: e.message }))
     console.log(`  ${type.padEnd(13)} ${page.error ? 'n/a' : page.count ?? (page.results ?? []).length}`)
   }
+} else if (mode === 'test') {
+  const slug = process.env.SLUG
+  const to = process.env.TO
+  if (!to) throw new Error('test mode needs TO (the one address to send the preview to)')
+  const post = (await postsAt()).find((p) => p.slug === slug)
+  if (!post) throw new Error(`no post with slug "${slug}"`)
+  const draft = await api('POST', '/emails', { subject: `[test] ${subjectFor(post)}`, body: bodyFor(post), status: 'draft' })
+  console.log(`drafted test email (id ${draft.id})`)
+  await api('POST', `/emails/${draft.id}/send-draft`, { recipients: [to] })
+  console.log('preview sent to the given address only')
 } else if (mode === 'draft' || mode === 'send') {
   const slug = process.env.SLUG
   const post = (await postsAt()).find((p) => p.slug === slug)
