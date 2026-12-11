@@ -96,16 +96,10 @@ host. Two things to configure wherever it lands:
    OG/Twitter, JSON-LD), `public/sitemap.xml` and `public/robots.txt`; swap
    all of them when the domain changes.
 
-**GitHub Pages.** Pages serves project sites from a subpath, so build with
-the matching base, then publish:
-
-```bash
-VITE_BASE=/portfolio-website/ npm run build
-npm run deploy        # pushes dist/ to the gh-pages branch
-```
-
-With a custom domain attached, drop `VITE_BASE` (the site serves from the
-root again) and add a `404.html` copy of `index.html` for the SPA fallback.
+**Deploys.** Pushing to `main` deploys the live site; there is no separate
+deploy command. (The old `npm run deploy` / gh-pages path was removed: its
+pushes to the `gh-pages` branch counted as "last shipped" activity and put a
+duplicate copy of the site on GitHub Pages.)
 
 ## 📄 License
 

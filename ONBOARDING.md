@@ -22,7 +22,7 @@ A single-page personal portfolio for **Saksham Mahajan** (software engineer @ RK
 | Styling | Tailwind CSS **v4** (CSS-first, `@theme` in CSS, no tailwind.config.js) | `^4.0.0` via `@tailwindcss/vite` |
 | Animation | Framer Motion | `^12.4.0` |
 | Lint/format | ESLint 9 flat config + Prettier | eslint `^9.17.0`, prettier `^3.4.2` |
-| Deploy | Vercel (primary), gh-pages script exists (secondary) | gh-pages `^6.2.0` |
+| Deploy | Push to `main` auto-deploys (no deploy script) | — |
 
 No router library, no state manager, no data fetching, no test framework (nothing to run tests with — `npm test` does not exist).
 
@@ -34,7 +34,6 @@ npm run build      # tsc -b && vite build  → dist/
 npm run preview    # serve dist/ locally (port 4173)
 npm run lint       # eslint .
 npm run format     # prettier over src/**/*.{ts,tsx,css}
-npm run deploy     # build + push dist/ to gh-pages branch (legacy path; Vercel is primary)
 npx tsc --noEmit   # quick type-check (use this to verify edits)
 ```
 
@@ -160,7 +159,7 @@ Conventions in markup: hairlines are `border-t border-line`; numbered labels are
 ## 7. Build, deploy, env
 
 - **Vercel (primary):** repo `github.com/sakshammjn/portfolio-website`, push to `main` auto-deploys. `vercel.json` handles SPA rewrites. Static files in `public/` are served from the web root.
-- **GitHub Pages (legacy option):** `npm run deploy` pushes `dist/` via gh-pages. Requires `VITE_BASE="/portfolio-website/"` at build time for correct asset paths. ⚠️ Avoid deploying to both simultaneously — duplicate content splits SEO signal; Vercel is canonical.
+- **No gh-pages deploy:** the old `npm run deploy` script was removed — its pushes to the `gh-pages` branch showed up as "last shipped" activity and duplicated the site on GitHub Pages.
 - **Env variables:** only `VITE_BASE` (optional, build-time, for Pages). No secrets, no runtime env, no `.env` files.
 - Verification loop after edits: `npx tsc --noEmit` (types) → `npm run build` (full check). Both must pass before commit.
 
