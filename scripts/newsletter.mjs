@@ -31,7 +31,13 @@ if (!key) throw new Error('BUTTONDOWN_API_KEY is not set (repo secret)')
 async function api(method, url, body) {
   const res = await fetch(url.startsWith('http') ? url : API + url, {
     method,
-    headers: { Authorization: `Token ${key}`, 'Content-Type': 'application/json' },
+    headers: {
+      Authorization: `Token ${key}`,
+      'Content-Type': 'application/json',
+      // Buttondown makes each new key confirm, once, that it really sends to
+      // subscribers. Only real sends carry it — never drafts or previews.
+      ...(body?.status === 'about_to_send' ? { 'X-Buttondown-Live-Dangerously': 'true' } : {}),
+    },
     body: body ? JSON.stringify(body) : undefined,
   })
   const text = await res.text()
