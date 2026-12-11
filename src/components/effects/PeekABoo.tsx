@@ -21,6 +21,7 @@ const CHAPTER_IDS = [
   'projects',
   'global',
   'education',
+  'writing',
 ]
 
 const PEEK_H = 24 // px of head shown above the rule

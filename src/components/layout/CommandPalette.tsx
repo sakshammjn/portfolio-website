@@ -23,6 +23,7 @@ const chapters = [
   { id: 'projects', label: 'Projects', index: '04' },
   { id: 'global', label: 'Global Exposure', index: '05' },
   { id: 'education', label: 'Education', index: '06' },
+  { id: 'writing', label: 'Writing', index: '07' },
   { id: 'contact', label: 'Contact', index: '{ }' },
 ]
 

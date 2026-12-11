@@ -13,6 +13,7 @@ import { OpenSource } from '@/components/sections/OpenSource'
 import { Projects } from '@/components/sections/Projects'
 import { Global } from '@/components/sections/Global'
 import { Education } from '@/components/sections/Education'
+import { Writing } from '@/components/sections/Writing'
 import { Contact } from '@/components/sections/Contact'
 
 export default function App() {
@@ -46,6 +47,7 @@ export default function App() {
         <Projects />
         <Global />
         <Education />
+        <Writing />
         <Contact />
       </main>
 
