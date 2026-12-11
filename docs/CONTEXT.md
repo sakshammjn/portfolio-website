@@ -49,7 +49,7 @@ Post bodies: `src/data/posts/<slug>.md`, loaded on demand. Metadata: `blogPosts`
 
 `about`, `blogPosts` (5), `contact`, `education` (1), `educationHighlight`, `experience` (2), `global` (1), `greetings` (4), `gsoc`, `marqueeBottom` (7), `marqueeTop` (7), `newsletter`, `ossContributions` (6), `ossRepos`, `profile`, `projects` (4), `resume`, `socials` (3)
 
-Site version (top of `src/data/changelog.ts`): **v1.1**
+Site version (top of `src/data/changelog.ts`): **v1.2**
 
 ## Files
 
