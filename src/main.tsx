@@ -1,41 +1,44 @@
-import { StrictMode, type ComponentType, type ReactElement } from 'react'
+import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import App from './App.tsx'
-import { BlogList } from './pages/BlogList'
-import { BlogPostPage } from './pages/BlogPost'
-import { Changelog } from './pages/Changelog'
-import { NotFound } from './pages/NotFound'
-import { blogPosts } from './data/content'
+import { resolveRoute } from './routes'
 import { printConsoleGreeting } from './lib/consoleGreeting'
 import './styles/index.css'
 
 // A small wink for anyone who opens DevTools.
 printConsoleGreeting()
 
-// Tiny path-based router: the portfolio at "/", the writing index at
-// "/blogs", a post at "/blogs/<slug>", the release ledger at "/changelog" —
-// anything else is a real 404 instead of silently showing the homepage.
-// Navigation is a full page load (SPA fallback handles the serve), which
-// keeps the app dependency-free for a handful of routes.
-const path = window.location.pathname.replace(/\/+$/, '')
-const ROUTES: Record<string, ComponentType> = {
-  '': App,
-  '/blogs': BlogList,
-  '/changelog': Changelog,
+// A chunk that fails to load (a flaky connection, or a tab opened just before
+// a deploy replaced the files) would otherwise leave a blank page. Reload once
+// to fetch the current files; the flag stops a reload loop if it still fails.
+const RELOAD_FLAG = 'chunkReload'
+function recover(err: unknown) {
+  let reloaded = false
+  try {
+    reloaded = sessionStorage.getItem(RELOAD_FLAG) === '1'
+    sessionStorage.setItem(RELOAD_FLAG, '1')
+  } catch {
+    reloaded = true // no storage — can't guard a loop, so don't reload
+  }
+  if (!reloaded) {
+    window.location.reload()
+    return
+  }
+  console.error(err)
+  document.getElementById('root')!.innerHTML =
+    '<p style="padding:6rem 1.5rem;text-align:center;font-family:sans-serif">' +
+    'This page failed to load. Check your connection and ' +
+    '<a href="" style="text-decoration:underline">try again</a>.</p>'
 }
 
-let element: ReactElement
-if (ROUTES[path]) {
-  const Route = ROUTES[path]
-  element = <Route />
-} else if (path.startsWith('/blogs/')) {
-  const slug = path.slice('/blogs/'.length)
-  const post = blogPosts.find((p) => p.slug === slug)
-  element = post ? <BlogPostPage post={post} /> : <NotFound />
-} else {
-  element = <NotFound />
-}
-
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>{element}</StrictMode>,
-)
+resolveRoute(window.location.pathname)
+  .then((element) => {
+    try {
+      sessionStorage.removeItem(RELOAD_FLAG)
+    } catch {
+      /* ignore */
+    }
+    createRoot(document.getElementById('root')!).render(
+      <StrictMode>{element}</StrictMode>,
+    )
+  })
+  .catch(recover)

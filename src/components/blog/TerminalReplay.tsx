@@ -1,6 +1,6 @@
 import { useReducedMotion } from 'framer-motion'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { TerminalRun } from '@/data/content'
+import type { TerminalRun } from '@/data/blogFigures'
 
 /**
  * A terminal that types its commands out, once, the first time it's mostly

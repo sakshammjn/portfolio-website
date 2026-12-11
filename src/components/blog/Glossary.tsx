@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
-import type { GlossaryTerm } from '@/data/content'
+import type { GlossaryTerm } from '@/data/blogFigures'
 
 /**
  * A glossary read like a launcher: every term in a quiet list on the left,

@@ -46,20 +46,25 @@ function Squiggle() {
   )
 }
 
-export function BlogPostPage({ post }: { post: BlogPost }) {
+export function BlogPostPage({ post, body }: { post: BlogPost; body: string }) {
   const articleRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     const prev = document.title
     document.title = `${post.title} — Saksham Mahajan`
-    window.scrollTo(0, 0)
+    // A link to a section (#heading, from the heading's copy-link button)
+    // lands on that section. The body renders after the page loads, so the
+    // browser's own jump to the anchor finds nothing — do it here. Without a
+    // hash, leave the scroll alone so a reload keeps the reader's place.
+    const id = decodeURIComponent(window.location.hash.slice(1))
+    if (id) document.getElementById(id)?.scrollIntoView()
     return () => {
       document.title = prev
     }
   }, [post.title])
 
   // Memoised: SectionRail re-subscribes its scroll listener when this changes.
-  const headings = useMemo(() => getHeadings(post.body), [post.body])
+  const headings = useMemo(() => getHeadings(body), [body])
 
   // Prev/next by publication order (newest first in the array).
   const idx = blogPosts.findIndex((p) => p.slug === post.slug)
@@ -91,7 +96,7 @@ export function BlogPostPage({ post }: { post: BlogPost }) {
             <span aria-hidden className="text-accent">·</span>
             <span>{post.readMins} min read</span>
             <span aria-hidden className="text-accent">·</span>
-            <ReadAloud text={`${post.title}. ${toPlainText(post.body)}`} />
+            <ReadAloud text={`${post.title}. ${toPlainText(body)}`} />
           </div>
           <h1 className="mt-5 font-hero text-4xl font-bold leading-[1.05] tracking-tight text-fg sm:text-5xl">
             {post.title}
@@ -107,7 +112,7 @@ export function BlogPostPage({ post }: { post: BlogPost }) {
         {/* Body — rendered plainly (not scroll-revealed): reading text should
             be present immediately, and select-to-define needs stable text. */}
         <article ref={articleRef} className="mt-10">
-          <Markdown source={post.body} />
+          <Markdown source={body} />
         </article>
 
         {/* Hand-drawn wave marking the end of the piece, into subscribe. */}

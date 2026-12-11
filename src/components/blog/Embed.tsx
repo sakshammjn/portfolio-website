@@ -1,4 +1,4 @@
-import { blogFigures, tweets } from '@/data/content'
+import { blogFigures, tweets } from '@/data/blogFigures'
 import { HelloCycle } from '@/components/blog/HelloCycle'
 import { StreakDots } from '@/components/blog/StreakDots'
 import { Phrase } from '@/components/blog/Phrase'

@@ -1,4 +1,4 @@
-import type { Tweet } from '@/data/content'
+import type { Tweet } from '@/data/blogFigures'
 
 /**
  * A post from X, quoted as a quiet card in the site's own type instead of

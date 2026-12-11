@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { omarchyThemes, type OmarchyTheme } from '@/data/content'
+import { omarchyThemes, type OmarchyTheme } from '@/data/blogFigures'
 import { CodeBlock } from '@/components/blog/CodeBlock'
 
 /**

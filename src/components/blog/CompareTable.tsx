@@ -1,4 +1,4 @@
-import type { Comparison } from '@/data/content'
+import type { Comparison } from '@/data/blogFigures'
 
 /**
  * A two-column then/now comparison in the site's hairline voice: no boxes,

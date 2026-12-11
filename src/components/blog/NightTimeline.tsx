@@ -1,6 +1,6 @@
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { useRef, useState, type KeyboardEvent } from 'react'
-import type { TimelineStop } from '@/data/content'
+import type { TimelineStop } from '@/data/blogFigures'
 
 /**
  * A night at a glance: every stop on one hairline, evenly spaced (the times
