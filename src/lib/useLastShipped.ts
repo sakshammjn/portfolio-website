@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import { socials } from '@/data/content'
 
 /**
- * The most recent public "ship" on GitHub — the latest push (or PR / repo
- * creation) fetched client-side from the events API. Shared by the contact
+ * The most recent public "ship" on GitHub — the repo pushed to most recently,
+ * fetched client-side from the repos API (sorted by pushed_at). Shared by the contact
  * band (" Xm ago") and the menu panel ("last shipped … · repo").
  *
  * Resolves to null on any failure (offline, rate limit) — consumers render
@@ -18,11 +18,8 @@ export interface Shipped {
   at: string
 }
 
-const CACHE_KEY = 'lastShipped'
+const CACHE_KEY = 'lastShipped:v2'
 const CACHE_TTL = 10 * 60 * 1000
-
-/** Event types that count as "shipping" — pushes first, PRs as fallback. */
-const SHIP_EVENTS = ['PushEvent', 'PullRequestEvent', 'CreateEvent']
 
 export function relative(iso: string): string {
   const mins = Math.max(1, Math.floor((Date.now() - Date.parse(iso)) / 60_000))
@@ -50,16 +47,19 @@ function fetchShipped(): Promise<Shipped | null> {
   const username = github?.href.split('/').filter(Boolean).pop()
   if (!username) return Promise.resolve(null)
 
-  return fetch(`https://api.github.com/users/${username}/events/public?per_page=30`)
+  // The repos list sorted by `pushed_at`, not the events feed: GitHub's events
+  // API is documented as delayed and lossy and can silently drop a PushEvent,
+  // whereas a repo's `pushed_at` is always updated on push.
+  return fetch(`https://api.github.com/users/${username}/repos?sort=pushed&per_page=1`)
     .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
     .then(
-      (events: Array<{ type: string; created_at: string; repo: { name: string } }>) => {
-        const event = events.find((e) => SHIP_EVENTS.includes(e.type))
-        if (!event) return null
+      (repos: Array<{ name: string; html_url: string; pushed_at: string | null }>) => {
+        const repo = repos[0]
+        if (!repo?.pushed_at) return null
         const data: Shipped = {
-          repo: event.repo.name.split('/')[1] ?? event.repo.name,
-          url: `https://github.com/${event.repo.name}`,
-          at: event.created_at,
+          repo: repo.name,
+          url: repo.html_url,
+          at: repo.pushed_at,
         }
         try {
           sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data }))
