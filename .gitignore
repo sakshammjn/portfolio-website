@@ -18,8 +18,11 @@ dist-ssr
 *.local
 *.tsbuildinfo
 
-# Local agent / editor tooling
-.claude
+# Local agent / editor tooling — keep the shared Claude Code hooks/settings,
+# ignore everything machine-local (worktrees, settings.local.json, …)
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
 # Private project notes for AI-assisted development — kept local, never pushed
 PROJECT_CONTEXT.md
 
