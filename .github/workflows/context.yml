@@ -1,0 +1,20 @@
+# Safety net for docs/CONTEXT.md: the pre-commit hook regenerates it, but a
+# commit made where the hook isn't installed (fresh clone without
+# `npm install`, GitHub web editor) would leave it stale. This fails the
+# check so it gets noticed; fix with `npm run context` and commit.
+name: context
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/gen-context.mjs --check

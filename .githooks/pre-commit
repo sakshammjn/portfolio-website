@@ -1,0 +1,16 @@
+#!/bin/sh
+# Regenerate docs/CONTEXT.md and add it to the commit being made, so the
+# repo map AI sessions read is always in step with the code.
+# Enabled by `npm install` (the "prepare" script sets core.hooksPath).
+# Fails open: if Node can't run the generator, the commit still goes
+# through with a warning, and CI flags the stale file.
+
+root=$(git rev-parse --show-toplevel) || exit 0
+cd "$root" || exit 0
+
+if node scripts/gen-context.mjs; then
+  git add docs/CONTEXT.md
+else
+  echo "pre-commit: could not regenerate docs/CONTEXT.md (needs Node >= 22.18) — committing without it" >&2
+fi
+exit 0
