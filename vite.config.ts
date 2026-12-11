@@ -32,7 +32,11 @@ function rssFeed(): Plugin {
       <link>${xmlEscape(url)}</link>
       <guid isPermaLink="${!p.external}">${xmlEscape(url)}</guid>
       <description>${xmlEscape(p.blurb)}</description>
-      <category>${xmlEscape(p.category)}</category>
+      <category>${xmlEscape(p.category)}</category>${
+        p.published
+          ? `\n      <pubDate>${new Date(`${p.published}T00:00:00Z`).toUTCString()}</pubDate>`
+          : ''
+      }
     </item>`
         })
         .join('\n')
@@ -55,18 +59,46 @@ ${items}
 }
 
 interface PageHead {
-  /** Route path, as main.tsx matches it (no trailing slash). */
+  /** Route path, as routes.tsx matches it (no trailing slash; '' = home). */
   path: string
   title: string
   description: string
   type?: 'website' | 'article'
   /** Share image as a root path in public/; the site-wide og-image.png if unset. */
   image?: string
+  /** ISO dates, for article meta, JSON-LD and the sitemap's <lastmod>. */
+  published?: string
+  updated?: string
+  /** Section label, for article:section. */
+  section?: string
+  /** schema.org objects, emitted as one JSON-LD script in the <head>. */
+  jsonLd?: object[]
 }
+
+const PERSON = { '@id': `${SITE}/#person` }
+
+const nativePosts = blogPosts.filter((p) => !p.external)
+const newestPost = nativePosts
+  .map((p) => p.updated ?? p.published)
+  .filter(Boolean)
+  .sort()
+  .at(-1)
+
+const breadcrumb = (...trail: [name: string, path: string][]) => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: trail.map(([name, path], i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name,
+    item: SITE + (path || '/'),
+  })),
+})
 
 /**
  * The non-home routes that get their own <head>. ✏️ When you add a route to
- * main.tsx, add it here too (blog posts are picked up automatically).
+ * routes.tsx, add it here too (blog posts are picked up automatically). The
+ * sitemap is built from this list as well.
  */
 const routeHeads: PageHead[] = [
   {
@@ -74,26 +106,78 @@ const routeHeads: PageHead[] = [
     title: 'Blogs — Saksham Mahajan',
     description:
       "Essays and notes on what I'm building, breaking, and learning.",
+    updated: newestPost,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Blog',
+        '@id': `${SITE}/blogs#blog`,
+        name: 'Saksham Mahajan — Writing',
+        url: `${SITE}/blogs`,
+        author: PERSON,
+        blogPost: nativePosts.map((p) => ({
+          '@type': 'BlogPosting',
+          headline: p.title,
+          url: SITE + p.href,
+          ...(p.published && { datePublished: p.published }),
+        })),
+      },
+      breadcrumb(['Home', ''], ['Blogs', '/blogs']),
+    ],
   },
   {
     path: '/changelog',
     title: 'Changelog — Saksham Mahajan',
     description:
       "The site, version by version — every release of Saksham Mahajan's portfolio.",
+    jsonLd: [breadcrumb(['Home', ''], ['Changelog', '/changelog'])],
   },
-  ...blogPosts
-    .filter((p) => !p.external)
-    .map(
-      (p): PageHead => ({
-        path: `/blogs/${p.slug}`,
-        // Matches the title BlogPostPage sets at runtime.
-        title: `${p.title} — Saksham Mahajan`,
-        description: p.blurb,
-        type: 'article',
-        image: p.ogImage,
-      }),
-    ),
+  ...nativePosts.map((p): PageHead => {
+    const url = `${SITE}/blogs/${p.slug}`
+    return {
+      path: `/blogs/${p.slug}`,
+      // Matches the title BlogPostPage sets at runtime.
+      title: `${p.title} — Saksham Mahajan`,
+      description: p.blurb,
+      type: 'article',
+      image: p.ogImage,
+      published: p.published,
+      updated: p.updated ?? p.published,
+      section: p.category,
+      jsonLd: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BlogPosting',
+          '@id': `${url}#post`,
+          headline: p.title,
+          description: p.blurb,
+          url,
+          mainEntityOfPage: url,
+          image: SITE + (p.ogImage ?? '/og-image.png'),
+          ...(p.published && { datePublished: p.published }),
+          ...((p.updated ?? p.published) && {
+            dateModified: p.updated ?? p.published,
+          }),
+          articleSection: p.category,
+          timeRequired: `PT${p.readMins}M`,
+          inLanguage: 'en',
+          author: { ...PERSON, '@type': 'Person', name: 'Saksham Mahajan', url: `${SITE}/` },
+          publisher: PERSON,
+          isPartOf: { '@id': `${SITE}/blogs#blog` },
+        },
+        breadcrumb(['Home', ''], ['Blogs', '/blogs'], [p.title, `/blogs/${p.slug}`]),
+      ],
+    }
+  }),
 ]
+
+/** JSON for inside a <script>: `<` escaped so text can't close the tag. */
+const jsonForScript = (v: unknown) =>
+  JSON.stringify(v).replace(/</g, '\\u003c')
+
+/** Insert tags just before </head>. */
+const intoHead = (html: string, tags: string[]) =>
+  tags.length ? html.replace('</head>', `    ${tags.join('\n    ')}\n  </head>`) : html
 
 /** Swap one tag's value in the built HTML. Throws if the tag is missing, so
  *  an edit to index.html can't silently break every page's SEO. */
@@ -116,7 +200,8 @@ const metaTag = (attr: 'name' | 'property', key: string) =>
  * route's title, description, canonical and Open Graph / Twitter tags.
  *
  * Static hosts serve `blogs.html` at `/blogs` (Cloudflare Pages, Netlify,
- * GitHub Pages); the page body and client-side routing are unchanged.
+ * GitHub Pages). scripts/prerender.mjs then fills each file's <body> with
+ * the page's rendered HTML. Also emits 404.html and sitemap.xml.
  */
 function perRouteHeads(): Plugin {
   return {
@@ -150,12 +235,60 @@ function perRouteHeads(): Plugin {
           html = swap(html, metaTag('name', 'twitter:image'), image)
         }
 
+        const extra: string[] = []
+        if (page.type === 'article') {
+          if (page.published)
+            extra.push(`<meta property="article:published_time" content="${page.published}" />`)
+          if (page.updated)
+            extra.push(`<meta property="article:modified_time" content="${page.updated}" />`)
+          extra.push(`<meta property="article:author" content="${SITE}/" />`)
+          if (page.section)
+            extra.push(`<meta property="article:section" content="${xmlEscape(page.section)}" />`)
+        }
+        if (page.jsonLd?.length) {
+          extra.push(
+            `<script type="application/ld+json">${jsonForScript(
+              page.jsonLd.length === 1 ? page.jsonLd[0] : page.jsonLd,
+            )}</script>`,
+          )
+        }
+        html = intoHead(html, extra)
+
         this.emitFile({
           type: 'asset',
           fileName: `${page.path.slice(1)}.html`,
           source: html,
         })
       }
+
+      // 404.html — what the host serves, with a real 404 status, for any
+      // path that has no file. The app still renders its NotFound page.
+      // noindex, and no canonical, so a mistyped URL never gets indexed.
+      let notFound = swap(base, /(<title>)[^<]*(<\/title>)/, '404 — page not found')
+      notFound = notFound.replace(/\s*<link rel="canonical"[^>]*>/, '')
+      notFound = intoHead(notFound, ['<meta name="robots" content="noindex" />'])
+      this.emitFile({ type: 'asset', fileName: '404.html', source: notFound })
+
+      // sitemap.xml, from the same route list, so a new post is listed the
+      // moment it's published. <lastmod> only where the date is known.
+      const urls = [{ path: '', updated: undefined }, ...routeHeads]
+        .map(
+          (r) => `  <url>
+    <loc>${xmlEscape(SITE + (r.path || '/'))}</loc>${
+      r.updated ? `\n    <lastmod>${r.updated}</lastmod>` : ''
+    }
+  </url>`,
+        )
+        .join('\n')
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sitemap.xml',
+        source: `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls}
+</urlset>
+`,
+      })
     },
   }
 }

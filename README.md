@@ -50,7 +50,7 @@ palettes for both themes) live in [`src/styles/index.css`](src/styles/index.css)
 ```
 portfolio-website/
 ├── index.html                  # SEO meta, OG/Twitter, JSON-LD, theme pre-paint, fonts
-├── public/                     # favicon, og-image, robots, sitemap, résumé PDF
+├── public/                     # favicon, og-image, robots, résumé PDF (sitemap is generated)
 └── src/
     ├── main.tsx                # entry + tiny path router ('/' and '/blogs')
     ├── App.tsx                 # the portfolio page — chapters in order
@@ -90,11 +90,16 @@ component. SEO strings (title, description, JSON-LD) live in `index.html`.
 The build output (`dist/`) is fully static — it can be served by any static
 host. Two things to configure wherever it lands:
 
-1. **SPA fallback** — every path should serve `index.html` so the `/blogs`
-   deep link resolves (the routing happens client-side in `main.tsx`).
+1. **Clean URLs, no SPA fallback** — the build writes one HTML file per
+   route (`blogs.html`, `blogs/<slug>.html`, `changelog.html`) plus a
+   `404.html`. The host should serve `blogs.html` at `/blogs` and `404.html`,
+   with a 404 status, for anything else (Cloudflare Pages and Netlify do this
+   by default). Don't add an "every path → index.html" rule: unknown URLs
+   would return 200 and look like duplicate pages to search engines.
 2. **Canonical URLs** — the domain is hardcoded in `index.html` (canonical,
-   OG/Twitter, JSON-LD), `public/sitemap.xml` and `public/robots.txt`; swap
-   all of them when the domain changes.
+   OG/Twitter, JSON-LD), `SITE` in `vite.config.ts` (per-page heads,
+   sitemap, RSS) and `public/robots.txt`; swap all of them when the domain
+   changes.
 
 **Deploys.** Pushing to `main` deploys the live site; there is no separate
 deploy command. (The old `npm run deploy` / gh-pages path was removed: its

@@ -74,6 +74,11 @@
  * theme so every `text-fg` / `bg-ink` / `border-line` utility follows
  * along automatically. Dark is the default; `.light` on <html> flips it.
  * ------------------------------------------------------------------ */
+/* The pre-rendered splash, for visitors who've already seen it (index.html). */
+html.no-splash [data-splash] {
+  display: none;
+}
+
 html.dark {
   color-scheme: dark;
 

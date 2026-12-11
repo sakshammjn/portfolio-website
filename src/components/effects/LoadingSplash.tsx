@@ -20,7 +20,11 @@ export function LoadingSplash() {
   // Steps through GREETINGS once and holds on the last word.
   const [greetIndex, setGreetIndex] = useState(0)
   const [visible, setVisible] = useState(() => {
-    if (typeof window === 'undefined') return false
+    // Pre-render (scripts/prerender.mjs): bake the splash into the HTML so it
+    // covers the page from the first paint, instead of the page showing and
+    // the splash landing on top once JavaScript runs. For visitors who've
+    // already seen it, index.html's pre-paint script hides it (no-splash).
+    if (typeof window === 'undefined') return true
     try {
       return sessionStorage.getItem('splashShown') !== '1'
     } catch {
@@ -72,6 +76,7 @@ export function LoadingSplash() {
       {visible && (
         <motion.div
           aria-hidden
+          data-splash
           className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-ink"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}

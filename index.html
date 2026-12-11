@@ -25,8 +25,21 @@
         } catch (e) {
           document.documentElement.classList.add('dark')
         }
+        // The home page's HTML has the splash baked in (see LoadingSplash).
+        // Hide it before paint if it was already shown this session or the
+        // visitor prefers reduced motion — the same rule the app applies.
+        try {
+          if (
+            sessionStorage.getItem('splashShown') === '1' ||
+            matchMedia('(prefers-reduced-motion: reduce)').matches
+          ) {
+            document.documentElement.classList.add('no-splash')
+          }
+        } catch (e) {}
       })()
     </script>
+    <!-- Without JavaScript nothing would ever dismiss the baked-in splash. -->
+    <noscript><style>[data-splash] { display: none !important; }</style></noscript>
 
     <!-- Primary SEO -->
     <title>Saksham Mahajan | Software Engineer</title>
@@ -123,6 +136,17 @@
           "@type": "Country",
           "name": "India"
         }
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "@id": "https://sakshammjn.dev/#website",
+        "name": "Saksham Mahajan",
+        "url": "https://sakshammjn.dev/",
+        "author": { "@id": "https://sakshammjn.dev/#person" },
+        "inLanguage": "en"
       }
     </script>
   </head>
