@@ -30,15 +30,6 @@ export interface Project {
   featured?: boolean
 }
 
-export interface Achievement {
-  id: string
-  title: string
-  detail: string
-  year?: string
-  /** Set true to span the full grid width — reserve for the headline win. */
-  featured?: boolean
-}
-
 export interface BlogPost {
   id: string
   /** URL slug — the post reads at /blogs/<slug>. */
@@ -325,34 +316,6 @@ export const projects: Project[] = [
       'A Chrome extension that makes the daily to-do a little less of a chore — a hand-drawn, cartoonish task list that lives in the browser popup, with a satisfying sound on every add and delete. Tasks persist locally, so the list is right where you left it.',
     stack: ['Manifest V3', 'Chrome Storage API', 'Web Audio API', 'Vanilla JS', 'CSS'],
     repo: 'https://github.com/sakshammjn/wimpys-list-chrome-extension',
-  },
-]
-
-/* ----------------------------------------------------------------- *
- * 05 — Achievements
- * ----------------------------------------------------------------- */
-export const achievements: Achievement[] = [
-  {
-    id: 'hackathons',
-    title: 'Hackathons — Top 5 & Top 10',
-    detail:
-      'Top 5 of 20+ international teams at HackAtom, Rosatom’s hackathon in Russia, and top 10 of 2,100 teams at the Odoo Hackathon, SVNIT Surat.',
-  },
-  {
-    id: 'codefest',
-    title: 'IEEE CodeFest — Winner',
-    detail: 'Won CodeFest, IEEE’s competitive coding event, against the whole college.',
-  },
-  {
-    id: 'nptel',
-    title: 'NPTEL — Course Topper',
-    detail: 'Topped NPTEL certification courses in both Cloud Computing and DSA.',
-  },
-  {
-    id: 'talks',
-    title: 'Speaker — 50+ Students',
-    detail:
-      'Delivered hackathon guidance talks to 50+ students — helping them go from confused to confident.',
   },
 ]
 
