@@ -6,8 +6,8 @@
  *                      live on the site, then send one email per post
  *   draft  (manual)    create a Buttondown draft for SLUG — nothing is sent
  *   send   (manual)    send SLUG now (e.g. to announce an older post)
- *   test   (manual)    draft SLUG and send that draft ONLY to TO — a preview
- *                      in your own inbox; subscribers get nothing
+ *   test   (manual)    draft SLUG exactly as subscribers would get it and send
+ *                      that draft ONLY to TO; subscribers get nothing
  *   check  (manual)    verify the API key and print subscriber counts by
  *                      type — counts only, never addresses
  *
@@ -71,7 +71,8 @@ async function alreadyEmailed(subject) {
   let next = '/emails'
   while (next) {
     const page = await api('GET', next)
-    if ((page.results ?? []).some((e) => e.subject === subject)) return true
+    // Drafts and previews don't count — only emails that went (or are going) out.
+    if ((page.results ?? []).some((e) => e.subject === subject && e.status !== 'draft')) return true
     next = page.next || null
   }
   return false
@@ -110,7 +111,7 @@ if (mode === 'check') {
   if (!to) throw new Error('test mode needs TO (the one address to send the preview to)')
   const post = (await postsAt()).find((p) => p.slug === slug)
   if (!post) throw new Error(`no post with slug "${slug}"`)
-  const draft = await api('POST', '/emails', { subject: `[test] ${subjectFor(post)}`, body: bodyFor(post), status: 'draft' })
+  const draft = await api('POST', '/emails', { subject: subjectFor(post), body: bodyFor(post), status: 'draft' })
   console.log(`drafted test email (id ${draft.id})`)
   await api('POST', `/emails/${draft.id}/send-draft`, { recipients: [to] })
   console.log('preview sent to the given address only')
