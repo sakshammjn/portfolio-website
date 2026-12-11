@@ -26,6 +26,10 @@ How the site works and why. For *what* exists (routes, sections, files) see the 
 - **A home-page section**: a component in `src/components/sections/` wrapping `<Chapter id index label lede>`, mounted in `<main>` in `src/App.tsx`; then renumber following chapters and update the lists in `CommandPalette.tsx` and `PeekABoo.tsx`.
 - **A release note**: top of `src/data/changelog.ts` (rendered at `/changelog`, version shown in the footer).
 
+## Newsletter (new post → email)
+
+Subscribers sign up through the Buttondown form under each post (`Subscribe.tsx`, endpoint in `newsletter` in `content.ts`). Buttondown never emails on its own (its RSS-to-email is a paid add-on), so `.github/workflows/newsletter.yml` does it: on a push to `main` that touches `content.ts` or `src/data/posts/`, `scripts/newsletter.mjs` diffs `blogPosts` against the previous commit, waits until each new post's URL returns 200 on the live site, then creates a Buttondown email ("New post: <title>", blurb, link) with status `about_to_send`. It skips any post whose subject was already emailed, so re-runs never double-send. Needs the `BUTTONDOWN_API_KEY` repo secret. Manual runs (Actions tab): `check` (key + subscriber counts, no addresses), `draft`, `send` for a given slug.
+
 ## Styling
 
 - Tailwind **v4, CSS-first**: no `tailwind.config.js`. Tokens live in the `@theme` block of `src/styles/index.css` (`ink`, `surface`, `fg`, `fg-muted`, `fg-faint`, `line`, `accent` #ff6a3d, `accent-soft`; fonts `sans` Inter, `mono` JetBrains Mono, `hero` Clash Display, `scrawl` Permanent Marker).

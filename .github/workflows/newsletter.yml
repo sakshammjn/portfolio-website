@@ -1,0 +1,41 @@
+# Emails newsletter subscribers through Buttondown when a push to main adds
+# a new blog post (scripts/newsletter.mjs). Needs the BUTTONDOWN_API_KEY
+# repo secret. Run it by hand from the Actions tab to check the key and
+# subscriber counts, make a draft, or announce an existing post.
+name: newsletter
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - src/data/content.ts
+      - src/data/posts/**
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'check = test key + subscriber counts · draft = draft only · send = email it now'
+        type: choice
+        options: [check, draft, send]
+        default: check
+      slug:
+        description: 'post slug (for draft / send), e.g. omarchy-dual-boot'
+        required: false
+
+concurrency: newsletter
+
+jobs:
+  email:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/newsletter.mjs
+        env:
+          BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+          MODE: ${{ github.event_name == 'push' && 'new' || inputs.mode }}
+          SLUG: ${{ inputs.slug }}
+          BEFORE_SHA: ${{ github.event.before }}

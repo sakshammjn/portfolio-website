@@ -138,6 +138,7 @@ Site version (top of `src/data/changelog.ts`): **v1.2**
 
 **scripts/**
 - `gen-context.mjs` — Generate docs/CONTEXT.md — a compact, always-current map of this repo for AI sessions, so they can orient without reading all of src/.
+- `newsletter.mjs` — Emails newsletter subscribers (via Buttondown) when a new blog post ships.
 - `prerender.mjs` — Pre-render: after vite build, render each page to static HTML and put it inside <div id="root"> of that page's built file (index.html, bl…
 
 ## Scripts & dependencies
