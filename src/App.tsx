@@ -12,7 +12,6 @@ import { Experience } from '@/components/sections/Experience'
 import { OpenSource } from '@/components/sections/OpenSource'
 import { Projects } from '@/components/sections/Projects'
 import { Global } from '@/components/sections/Global'
-import { Achievements } from '@/components/sections/Achievements'
 import { Education } from '@/components/sections/Education'
 import { Contact } from '@/components/sections/Contact'
 
@@ -46,7 +45,6 @@ export default function App() {
         <OpenSource />
         <Projects />
         <Global />
-        <Achievements />
         <Education />
         <Contact />
       </main>
