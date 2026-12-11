@@ -32,7 +32,8 @@ function breakdown(fromInstant: Date, toInstant: Date) {
   const mins = Math.floor(rest / 60_000)
   rest -= mins * 60_000
   const secs = Math.floor(rest / 1_000)
-  return { months, days, hours, mins, secs }
+  const years = Math.floor(months / 12)
+  return { years, months: months % 12, days, hours, mins, secs }
 }
 
 /**
@@ -48,7 +49,7 @@ export function WorkDuration({ since }: { since: string }) {
     return () => window.clearInterval(id)
   }, [])
 
-  const { months, days, hours, mins, secs } = breakdown(start, now)
+  const { years, months, days, hours, mins, secs } = breakdown(start, now)
 
   return (
     <p
@@ -56,6 +57,7 @@ export function WorkDuration({ since }: { since: string }) {
       aria-label="Time on the job, counting live"
     >
       <span aria-hidden className="inline-block h-1.5 w-1.5 rounded-full bg-accent" />
+      {years > 0 && `${years}y `}
       {months}mo {days}d {hours}h {mins}m {secs}s
     </p>
   )
