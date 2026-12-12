@@ -1,6 +1,7 @@
 import { blogPosts, type BlogPost } from '@/data/content'
 import { Chapter } from '@/components/ui/Chapter'
 import { Reveal } from '@/components/ui/Reveal'
+import { SeeAllRow } from '@/components/ui/SeeAllRow'
 
 /** The essay the chapter leads with. */
 const FEATURED_SLUG = 'omarchy-dual-boot'
@@ -13,25 +14,6 @@ const FEATURED_QUOTE = [
   'Four hours of trying.',
   'Twenty-one seconds of installing.',
 ] as const
-
-const ArrowIcon = () => (
-  <svg
-    width="13"
-    height="13"
-    viewBox="0 0 14 14"
-    fill="none"
-    aria-hidden
-    className="transition-transform duration-300 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5"
-  >
-    <path
-      d="M3 11L11 3M11 3H5M11 3V9"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-)
 
 /** Only the index fields — never `body` — so this chapter stays a light read. */
 type PostSummary = Pick<
@@ -49,8 +31,10 @@ type PostSummary = Pick<
 const posts: PostSummary[] = blogPosts
 
 const featured = posts.find((p) => p.slug === FEATURED_SLUG)
-// blogPosts is kept newest-first, as /blogs renders it.
-const latest = posts.filter((p) => p.slug !== FEATURED_SLUG).slice(0, 3)
+// blogPosts is kept newest-first, as /blogs renders it. Two posts in all on
+// home — the featured quote and the newest other post; the rest wait behind
+// "See all writing".
+const latest = posts.filter((p) => p.slug !== FEATURED_SLUG).slice(0, 1)
 
 /** Link props for a post — new tab only for posts hosted elsewhere. */
 const linkProps = (post: PostSummary) => ({
@@ -143,23 +127,13 @@ export function Writing() {
         </>
       )}
 
-      {/* Closing stat — mirrors the Education / Open Source highlight. */}
-      <Reveal until={0.88}>
-        <div className="mt-10 flex flex-wrap items-baseline gap-x-3 gap-y-3 border-t border-line pt-8">
-          <span className="font-hero text-3xl font-bold tracking-tight text-accent sm:text-4xl">
-            {String(posts.length).padStart(2, '0')}
-          </span>
-          <span className="font-mono text-xs uppercase tracking-[0.2em] text-fg-faint">
-            {posts.length === 1 ? 'essay' : 'essays'} so far
-          </span>
-          <a
-            href="/blogs"
-            className="group/link inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-fg-muted transition-colors hover:text-accent max-sm:mt-3 max-sm:w-full sm:ml-auto"
-          >
-            All writing <ArrowIcon />
-          </a>
-        </div>
-      </Reveal>
+      <SeeAllRow
+        href="/blogs"
+        count={posts.length}
+        singular="essay"
+        plural="essays"
+        label="See all writing"
+      />
     </Chapter>
   )
 }
