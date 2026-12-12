@@ -40,6 +40,7 @@ export type ProjectCategory =
   | 'Omarchy plugin'
   | 'Machine learning'
   | 'Small build'
+  | 'Web'
 
 export interface BlogPost {
   id: string
@@ -288,7 +289,7 @@ export const ossContributions: OssContribution[] = [
  *
  * ✏️  Add a project by adding an entry here — keep the array grouped by
  *     category in this order: Featured, Omarchy plugin, Machine learning,
- *     Small build.
+ *     Small build, Web.
  * ----------------------------------------------------------------- */
 export const projects: Project[] = [
   {
@@ -363,7 +364,7 @@ export const projects: Project[] = [
       'React, TypeScript and Tailwind, pre-rendered to static pages with no backend and three runtime dependencies. A hand-rolled router, Markdown reader and newsletter pipeline, plus a pixel critter that walks the footer.',
     stack: ['React', 'TypeScript', 'Vite', 'Tailwind', 'Cloudflare'],
     repo: 'https://github.com/sakshammjn/portfolio-website',
-    category: 'Small build',
+    category: 'Web',
   },
 ]
 
