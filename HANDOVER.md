@@ -35,4 +35,4 @@
 
 ## Open questions
 
-- Profile repo (`sakshammjn/sakshammjn`) daily Action pushes will dominate "last shipped" on the site; a 2-line filter in `useLastShipped.ts` was offered, not yet approved.
+- None. (The profile repo's daily Action was deleted on 2026-12-12, so it no longer crowds "last shipped". If it comes back, filter `sakshammjn/sakshammjn` out in `useLastShipped.ts`.)
