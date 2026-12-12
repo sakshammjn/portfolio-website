@@ -23,6 +23,7 @@ export const releases: Release[] = [
     notes: [
       'the whole site is lighter, steadier and more responsive',
       'a revamped home page with a new writing section',
+      'a new projects page',
     ],
   },
   {

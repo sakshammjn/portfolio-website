@@ -12,16 +12,18 @@ How the site works and why. For *what* exists (routes, sections, files) see the 
 
 1. **Build time** (`npm run build` = `tsc -b && vite build && node scripts/prerender.mjs`):
    - `vite.config.ts` plugin **`generate-rss`** emits `rss.xml` from `blogPosts`.
-   - Plugin **`route-heads`** copies the built `index.html` per route (`blogs.html`, `blogs/<slug>.html`, `changelog.html`), swapping in each page's title, description, canonical, OG/Twitter tags and JSON-LD; it also emits `404.html` (noindex) and `sitemap.xml` from the same `routeHeads` list. Blog posts are added automatically; a new non-post route must be added to `routeHeads` by hand.
-   - **`scripts/prerender.mjs`** loads `src/entry-server.tsx` through Vite's SSR loader and renders every route with `renderToString` into that page's `<div id="root">`, so crawlers and link previews get real text. A page that throws is skipped with a warning and ships empty — check the build log.
+   - Plugin **`route-heads`** copies the built `index.html` per route (`projects.html`, `blogs.html`, `blogs/<slug>.html`, `changelog.html`), swapping in each page's title, description, canonical, OG/Twitter tags and JSON-LD; it also emits `404.html` (noindex) and `sitemap.xml` from the same `routeHeads` list. Blog posts are added automatically; a new non-post route must be added to `routeHeads` by hand.
+   - **`scripts/prerender.mjs`** loads `src/entry-server.tsx` through Vite's SSR loader and renders every route (`/`, `/projects`, `/blogs`, `/changelog`, each post) with `renderToString` into that page's `<div id="root">`, so crawlers and link previews get real text. A page that throws is skipped with a warning and ships empty — check the build log.
 2. **In the browser**: `src/main.tsx` calls `resolveRoute(location.pathname)` from **`src/routes.tsx`** — the single router, shared with the pre-render so both always agree — then `createRoot(...).render()` replaces the pre-rendered markup (no hydration; browser-only effects like the clock and theme just run normally).
-   - Each page is a dynamic `import()`, so the home page never downloads the blog reader.
+   - Each page is a dynamic `import()` (`App`, `pages/ProjectsList`, `pages/BlogList`, `pages/BlogPost`, `pages/Changelog`), so the home page never downloads the blog reader.
    - Post bodies are `src/data/posts/<slug>.md`, loaded via `import.meta.glob` — one small chunk per post.
    - If a chunk fails to load (e.g. a tab open across a deploy), `main.tsx` reloads once; a sessionStorage flag prevents loops.
 
 ## Adding things
 
 - **A blog post**: an entry in `blogPosts` (`src/data/content.ts`, newest first) + `src/data/posts/<slug>.md`. Route, sitemap, RSS, per-page head and pre-render pick it up. Optional share card: `ogImage: '/og/<slug>.png'` (1200×630 in `public/`).
+- **A project**: an entry in `projects` (`src/data/content.ts`; order = display order) with a `category`. Only `'Featured'` ones appear in home chapter 04 (keep it to the best two); every project is listed on `/projects`. Both render the shared `src/components/ui/ProjectRow.tsx`, so a row change shows in both places. Categories are plain labels on /projects — deliberately no filter or grouping UI. The /projects JSON-LD list and the home "NN projects so far" count follow automatically.
+- **A new page** (like `/projects`): a component in `src/pages/`, a branch in `resolveRoute` (`src/routes.tsx`), an entry in `pages` in `scripts/prerender.mjs`, and a `routeHeads` entry in `vite.config.ts` (head tags + sitemap). Link it from the Brand menu / ⌘K palette if visitors should find it, and add it to the routes table in `scripts/gen-context.mjs`.
 - **Interactive figures in a post**: a line `::name args` in the Markdown renders a component from the registry in `src/components/blog/Embed.tsx`; their words/data live in `src/data/blogFigures.ts`. The Markdown renderer is the tiny, dependency-free `src/lib/markdown.tsx`.
 - **A home-page section**: a component in `src/components/sections/` wrapping `<Chapter id index label lede>`, mounted in `<main>` in `src/App.tsx`; then renumber following chapters and update the lists in `CommandPalette.tsx` and `PeekABoo.tsx`.
 - **A release note**: top of `src/data/changelog.ts` (rendered at `/changelog`, version shown in the footer).
