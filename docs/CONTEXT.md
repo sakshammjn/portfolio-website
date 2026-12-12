@@ -8,6 +8,7 @@
 | Path | Page |
 |---|---|
 | `/` | Home (`src/App.tsx`) |
+| `/projects` | Every project (`src/pages/ProjectsList.tsx`) |
 | `/blogs` | Blog index (`src/pages/BlogList.tsx`) |
 | `/changelog` | Release ledger (`src/pages/Changelog.tsx`) |
 | `/blogs/omarchy-dual-boot` | Post: Installed in 21.65 Seconds |
@@ -26,8 +27,8 @@
 | 02 | Experience | `Experience` | `#experience` |
 | 03 | Open Source | `OpenSource` | `#opensource` |
 | 04 | Projects | `Projects` | `#projects` |
-| 05 | Global Exposure | `Global` | `#global` |
-| 06 | Education | `Education` | `#education` |
+| 05 | Education | `Education` | `#education` |
+| 06 | Global Exposure | `Global` | `#global` |
 | 07 | Writing | `Writing` | `#writing` |
 | — | Contact | `Contact` | — |
 
@@ -47,7 +48,7 @@ Post bodies: `src/data/posts/<slug>.md`, loaded on demand. Metadata: `blogPosts`
 
 ## Content data (`src/data/content.ts` exports)
 
-`about`, `blogPosts` (5), `contact`, `education` (1), `educationHighlight`, `experience` (2), `global` (1), `greetings` (4), `gsoc`, `marqueeBottom` (7), `marqueeTop` (7), `newsletter`, `ossContributions` (6), `ossRepos`, `profile`, `projects` (4), `resume`, `socials` (3)
+`about`, `blogPosts` (5), `contact`, `education` (1), `educationHighlight`, `experience` (2), `global` (1), `greetings` (4), `gsoc`, `marqueeBottom` (7), `marqueeTop` (7), `newsletter`, `ossContributions` (6), `ossRepos`, `profile`, `projects` (7), `resume`, `socials` (3)
 
 Site version (top of `src/data/changelog.ts`): **v1.2**
 
@@ -57,7 +58,7 @@ Site version (top of `src/data/changelog.ts`): **v1.2**
 - `App.tsx`
 - `entry-server.tsx` — Build-time only: render a route to an HTML string for scripts/prerender.mjs.
 - `main.tsx` — A small wink for anyone who opens DevTools.
-- `routes.tsx` — Tiny path-based router: the portfolio at "/", the writing index at "/blogs", a post at "/blogs/<slug>", the release ledger at "/changelog…
+- `routes.tsx` — Tiny path-based router: the portfolio at "/", every project at "/projects", the writing index at "/blogs", a post at "/blogs/<slug>", the…
 - `vite-env.d.ts`
 
 **src/pages/**
@@ -65,6 +66,7 @@ Site version (top of `src/data/changelog.ts`): **v1.2**
 - `BlogPost.tsx` — The native blog reader — a hand-built, dependency-free reading view at /blogs/<slug>, in the site's editorial voice.
 - `Changelog.tsx` — /changelog — the site's own release history as an editorial ledger.
 - `NotFound.tsx` — The 404 — any path the tiny router doesn't know lands here instead of silently showing the homepage.
+- `ProjectsList.tsx` — The /projects page — every project in one hairline-ruled list, in the order content.ts gives them, while the home chapter keeps only the…
 
 **src/components/sections/**
 - `About.tsx` — Chapter 01 — a short, human intro.
@@ -74,7 +76,7 @@ Site version (top of `src/data/changelog.ts`): **v1.2**
 - `Global.tsx`
 - `Hero.tsx` — Chapter 00 — the opening.
 - `OpenSource.tsx`
-- `Projects.tsx`
+- `Projects.tsx` — Home chapter 04: the 'Featured' projects side by side (stacked on small screens), then a prominent full-width row that sends visitors to…
 - `Writing.tsx` — The essay the chapter leads with.
 
 **src/components/layout/**
@@ -88,7 +90,9 @@ Site version (top of `src/data/changelog.ts`): **v1.2**
 - `LastShipped.tsx` — The live "/ shipped Xm ago" suffix riding the GitHub link in the contact dot-row — quiet proof the shipping never stopped.
 - `LocalTime.tsx` — A quiet, live line in the contact band: the visitor's local time next to Saksham's — a small nod to working comfortably across time zones.
 - `MilestoneRow.tsx` — One narrative milestone as an editorial row: a mono period in the left column, the title/body in the right — divided from its neighbours…
+- `ProjectRow.tsx` — One project as an editorial row — number, name and tagline, description, stack tags and outbound links — shared by the home Projects chap…
 - `Reveal.tsx` — Scroll-scrubbed entrance: the block fades and lifts in direct proportion to scroll position as it crosses the bottom ~15% of the viewport.
+- `SeeAllRow.tsx` — The closing row of a home chapter that has more on its own page — a count in ember ("07 projects so far") and a large "See all …" link, t…
 - `Tag.tsx` — A square, monospace tech chip — flat and structural, not a soft pill.
 - `WorkDuration.tsx` — A live "time on the job" ticker — counts up every second from since.
 
@@ -139,7 +143,7 @@ Site version (top of `src/data/changelog.ts`): **v1.2**
 **scripts/**
 - `gen-context.mjs` — Generate docs/CONTEXT.md — a compact, always-current map of this repo for AI sessions, so they can orient without reading all of src/.
 - `newsletter.mjs` — Emails newsletter subscribers (via Buttondown) when a new blog post ships.
-- `prerender.mjs` — Pre-render: after vite build, render each page to static HTML and put it inside <div id="root"> of that page's built file (index.html, bl…
+- `prerender.mjs` — Pre-render: after vite build, render each page to static HTML and put it inside <div id="root"> of that page's built file (index.html, pr…
 
 ## Scripts & dependencies
 

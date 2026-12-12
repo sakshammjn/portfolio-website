@@ -45,8 +45,8 @@ export default function App() {
         <Experience />
         <OpenSource />
         <Projects />
-        <Global />
         <Education />
+        <Global />
         <Writing />
         <Contact />
       </main>

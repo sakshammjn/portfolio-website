@@ -6,7 +6,7 @@ export function Global() {
   return (
     <Chapter
       id="global"
-      index="05"
+      index="06"
       label="Global Exposure"
       lede="Stepping beyond borders."
     >

@@ -19,8 +19,8 @@ const CHAPTER_IDS = [
   'experience',
   'opensource',
   'projects',
-  'global',
   'education',
+  'global',
   'writing',
 ]
 

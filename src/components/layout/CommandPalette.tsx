@@ -21,8 +21,8 @@ const chapters = [
   { id: 'experience', label: 'Experience', index: '02' },
   { id: 'opensource', label: 'Open Source', index: '03' },
   { id: 'projects', label: 'Projects', index: '04' },
-  { id: 'global', label: 'Global Exposure', index: '05' },
-  { id: 'education', label: 'Education', index: '06' },
+  { id: 'education', label: 'Education', index: '05' },
+  { id: 'global', label: 'Global Exposure', index: '06' },
   { id: 'writing', label: 'Writing', index: '07' },
   { id: 'contact', label: 'Contact', index: '{ }' },
 ]
