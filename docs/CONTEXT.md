@@ -48,7 +48,7 @@ Post bodies: `src/data/posts/<slug>.md`, loaded on demand. Metadata: `blogPosts`
 
 ## Content data (`src/data/content.ts` exports)
 
-`about`, `blogPosts` (5), `contact`, `education` (1), `educationHighlight`, `experience` (2), `global` (1), `greetings` (4), `gsoc`, `marqueeBottom` (7), `marqueeTop` (7), `newsletter`, `ossContributions` (6), `ossRepos`, `profile`, `projects` (7), `resume`, `socials` (3)
+`about`, `blogPosts` (5), `contact`, `education` (1), `educationHighlight`, `experience` (2), `global` (1), `greetings` (4), `gsoc`, `marqueeBottom` (7), `marqueeTop` (7), `newsletter`, `ossContributions` (6), `ossRepos`, `profile`, `projects` (8), `resume`, `socials` (3)
 
 Site version (top of `src/data/changelog.ts`): **v1.2**
 

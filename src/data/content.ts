@@ -337,6 +337,16 @@ export const projects: Project[] = [
     category: 'Omarchy plugin',
   },
   {
+    id: 'omarchy-tasks',
+    name: 'Tasks for Omarchy',
+    tagline: 'Google Tasks on the bar, synced with my phone',
+    description:
+      'A bar panel for the Omarchy shell, next to Wi-Fi and Bluetooth: Super + Alt + D, type a task, Enter. A trailing @fri or @12-24 sets the due date. Syncs both ways with Google Tasks, keeps working offline and replays the queue when the network is back, and keeps the sign-in in the system keyring.',
+    stack: ['QML', 'Quickshell', 'Python', 'Google Tasks API', 'OAuth'],
+    repo: 'https://github.com/sakshammjn/omarchy-tasks',
+    category: 'Omarchy plugin',
+  },
+  {
     id: 'phishing',
     name: 'Phishing Website Detection',
     tagline: 'Machine learning that spots malicious URLs',
