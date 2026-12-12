@@ -1,6 +1,6 @@
 # No SPA catch-all here on purpose. Every route has its own built file
-# (index.html, blogs.html, blogs/<slug>.html, changelog.html — see
-# vite.config.ts), and Cloudflare Pages / Netlify serve them at their clean
+# (index.html, projects.html, blogs.html, blogs/<slug>.html, changelog.html
+# — see vite.config.ts), and Cloudflare Pages / Netlify serve them at their clean
 # paths. Anything else gets 404.html with a real 404 status, instead of the
 # homepage with a 200, which search engines treat as duplicate pages.
 # A rule like `/*  /index.html  200` here would bring that problem back.

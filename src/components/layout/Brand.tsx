@@ -18,6 +18,7 @@ const menuLinks: Array<{
   soon?: boolean
 }> = [
   { label: 'Home', href: '/' },
+  { label: 'Projects', href: '/projects' },
   { label: 'Blogs', href: '/blogs' },
   // Small interactive demos (first planned: post-quantum key exchange).
   { label: 'Lab', href: '/lab', soon: true },

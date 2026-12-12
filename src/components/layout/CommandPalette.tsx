@@ -129,7 +129,7 @@ export function CommandPalette() {
     }
 
     const jump = (id: string) => {
-      // On /blogs the sections don't exist — go home with the anchor.
+      // Off the home page the sections don't exist — go home with the anchor.
       if (window.location.pathname.replace(/\/+$/, '') !== '') {
         window.location.href = `/#${id}`
         return
@@ -198,6 +198,15 @@ export function CommandPalette() {
         keywords: `jump section chapter ${c.label}`,
         run: () => jump(c.id),
       })),
+      {
+        id: 'all-projects',
+        label: 'all projects',
+        hint: '↗',
+        keywords: 'projects page builds plugins work list everything',
+        run: () => {
+          window.location.href = '/projects'
+        },
+      },
       {
         id: 'blogs',
         label: 'go to blogs',

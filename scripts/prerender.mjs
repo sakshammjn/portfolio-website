@@ -1,7 +1,7 @@
 /**
  * Pre-render: after `vite build`, render each page to static HTML and put it
- * inside <div id="root"> of that page's built file (index.html, blogs.html,
- * blogs/<slug>.html, changelog.html).
+ * inside <div id="root"> of that page's built file (index.html, projects.html,
+ * blogs.html, blogs/<slug>.html, changelog.html).
  *
  * Why: the site is rendered in the browser, so without this every page ships
  * an empty <div id="root"></div>. Google runs JavaScript, but link previews,
@@ -37,6 +37,7 @@ try {
 
   const pages = [
     ['/', 'index.html'],
+    ['/projects', 'projects.html'],
     ['/blogs', 'blogs.html'],
     ['/changelog', 'changelog.html'],
     ...blogPosts

@@ -2,7 +2,7 @@ import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
-import { blogPosts } from './src/data/content'
+import { blogPosts, projects } from './src/data/content'
 
 const SITE = 'https://sakshammjn.dev'
 
@@ -102,6 +102,37 @@ const breadcrumb = (...trail: [name: string, path: string][]) => ({
  */
 const routeHeads: PageHead[] = [
   {
+    path: '/projects',
+    title: 'Projects — Saksham Mahajan',
+    description:
+      'Everything I have built: hackathon builds, Omarchy plugins, machine learning and small tools.',
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        '@id': `${SITE}/projects#page`,
+        name: 'Projects — Saksham Mahajan',
+        url: `${SITE}/projects`,
+        author: PERSON,
+        mainEntity: {
+          '@type': 'ItemList',
+          itemListElement: projects.map((p, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            item: {
+              '@type': 'SoftwareSourceCode',
+              name: p.name,
+              description: p.tagline,
+              ...(p.repo && { codeRepository: p.repo }),
+              programmingLanguage: p.stack,
+            },
+          })),
+        },
+      },
+      breadcrumb(['Home', ''], ['Projects', '/projects']),
+    ],
+  },
+  {
     path: '/blogs',
     title: 'Blogs — Saksham Mahajan',
     description:
@@ -196,7 +227,8 @@ const metaTag = (attr: 'name' | 'property', key: string) =>
  * path, so without this each page — every blog post included — told search
  * engines it *was* the homepage (same canonical URL) and showed the homepage
  * card when shared. At build time this writes a copy of the built index.html
- * per route (`blogs.html`, `blogs/<slug>.html`, `changelog.html`) with that
+ * per route (`projects.html`, `blogs.html`, `blogs/<slug>.html`,
+ * `changelog.html`) with that
  * route's title, description, canonical and Open Graph / Twitter tags.
  *
  * Static hosts serve `blogs.html` at `/blogs` (Cloudflare Pages, Netlify,

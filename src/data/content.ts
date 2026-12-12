@@ -27,8 +27,19 @@ export interface Project {
   /** Optional secondary link (live demo, problem statement…) with its own label. */
   link?: { label: string; href: string }
   repo?: string
-  featured?: boolean
+  /**
+   * Which shelf it sits on. Shown as a plain tag on /projects (not a filter).
+   * 'Featured' projects are the only ones on the home page; the rest live at
+   * /projects. Order of the `projects` array is the order on both pages.
+   */
+  category: ProjectCategory
 }
+
+export type ProjectCategory =
+  | 'Featured'
+  | 'Omarchy plugin'
+  | 'Machine learning'
+  | 'Small build'
 
 export interface BlogPost {
   id: string
@@ -273,7 +284,11 @@ export const ossContributions: OssContribution[] = [
 ]
 
 /* ----------------------------------------------------------------- *
- * 04 — Projects
+ * 04 — Projects  (home shows category 'Featured'; /projects shows all)
+ *
+ * ✏️  Add a project by adding an entry here — keep the array grouped by
+ *     category in this order: Featured, Omarchy plugin, Machine learning,
+ *     Small build.
  * ----------------------------------------------------------------- */
 export const projects: Project[] = [
   {
@@ -288,16 +303,7 @@ export const projects: Project[] = [
       label: 'Problem Statement',
       href: 'https://drive.google.com/file/d/1lP9X4s35K238J1tk0bJ_6I5RpLaZhmIw/view?usp=sharing',
     },
-    featured: true,
-  },
-  {
-    id: 'phishing',
-    name: 'Phishing Website Detection',
-    tagline: 'Machine learning that spots malicious URLs',
-    description:
-      'A machine-learning system that classifies websites as legitimate or phishing by engineering features from URL structure, domain signals and page content. Brings my security mindset and ML together into a single, practical defence.',
-    stack: ['Python', 'scikit-learn', 'Feature Engineering', 'ML'],
-    repo: 'https://github.com/sakshammjn/phishing-website-ml-backend',
+    category: 'Featured',
   },
   {
     id: 'learnova',
@@ -307,6 +313,37 @@ export const projects: Project[] = [
       'An ed-tech platform built to make structured learning feel effortless — course delivery, progress tracking and a clean, focused interface for learners. This is the build that carried our team to the top 10 of 2,100 at the Odoo Hackathon.',
     stack: ['React', 'Node.js', 'MongoDB', 'REST'],
     repo: 'https://github.com/sakshammjn/ai-generated-quiz',
+    category: 'Featured',
+  },
+  {
+    id: 'omarchy-translate',
+    name: 'Translator for Omarchy',
+    tagline: 'Live translation from a keybind',
+    description:
+      'A keyboard-driven popup for the Omarchy shell: press Super + Alt + T, type or paste, and the translation appears underneath as you type. Enter copies it. Picks up whatever you have selected, detects the language, swaps directions, and remembers a pinned pair — all drawn in the live Omarchy theme.',
+    stack: ['QML', 'Quickshell', 'JavaScript', 'Bash'],
+    repo: 'https://github.com/sakshammjn/omarchy-translate',
+    category: 'Omarchy plugin',
+  },
+  {
+    id: 'omarchy-ports',
+    name: 'Ports',
+    tagline: 'See what is listening on your machine, and stop it',
+    description:
+      'An Omarchy shell popup that lists every listening TCP port with its process, PID, command and uptime — dev servers first, exposed ones flagged. Type to filter, Enter to stop it after a confirmation.',
+    stack: ['QML', 'Quickshell', 'Python'],
+    repo: 'https://github.com/sakshammjn/omarchy-ports',
+    category: 'Omarchy plugin',
+  },
+  {
+    id: 'phishing',
+    name: 'Phishing Website Detection',
+    tagline: 'Machine learning that spots malicious URLs',
+    description:
+      'A machine-learning system that classifies websites as legitimate or phishing by engineering features from URL structure, domain signals and page content. Brings my security mindset and ML together into a single, practical defence.',
+    stack: ['Python', 'scikit-learn', 'Feature Engineering', 'ML'],
+    repo: 'https://github.com/sakshammjn/phishing-website-ml-backend',
+    category: 'Machine learning',
   },
   {
     id: 'wimpys-list',
@@ -316,6 +353,17 @@ export const projects: Project[] = [
       'A Chrome extension that makes the daily to-do a little less of a chore — a hand-drawn, cartoonish task list that lives in the browser popup, with a satisfying sound on every add and delete. Tasks persist locally, so the list is right where you left it.',
     stack: ['Manifest V3', 'Chrome Storage API', 'Web Audio API', 'Vanilla JS', 'CSS'],
     repo: 'https://github.com/sakshammjn/wimpys-list-chrome-extension',
+    category: 'Small build',
+  },
+  {
+    id: 'portfolio-website',
+    name: 'This site',
+    tagline: 'The portfolio you are reading, built by hand',
+    description:
+      'React, TypeScript and Tailwind, pre-rendered to static pages with no backend and three runtime dependencies. A hand-rolled router, Markdown reader and newsletter pipeline, plus a pixel critter that walks the footer.',
+    stack: ['React', 'TypeScript', 'Vite', 'Tailwind', 'Cloudflare'],
+    repo: 'https://github.com/sakshammjn/portfolio-website',
+    category: 'Small build',
   },
 ]
 
