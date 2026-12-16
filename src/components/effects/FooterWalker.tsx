@@ -8,6 +8,7 @@ import {
 } from 'framer-motion'
 import { easeOut } from '@/lib/motion'
 import { getNewPost } from '@/lib/newPost'
+import type { BlogPost } from '@/data/content'
 import {
   getSeasonalDay,
   isLateNight,
@@ -37,7 +38,7 @@ import type { SnowHandle } from '@/components/effects/Snowfall'
  *    wardrobe.tsx), and hovering raises a sign naming the day — most of them
  *    are obscure, so the sign is the reveal
  *  - for a month after a new blog post it carries a newspaper, and the sign
- *    gives the title (lib/newPost)
+ *    gives the title (lib/newPost); clicking the paper opens the post
  *  - in snow it leaves footprints, gets snowed on while it naps, and shakes
  *    that off before bolting
  *
@@ -106,6 +107,16 @@ const describe = (outfit: SeasonalDay) =>
   outfit.slug === NEW_POST
     ? `The pixel critter, carrying a newspaper — ${outfit.label}`
     : `The pixel critter — today is ${outfit.label}`
+
+/** Props for the link laid over the newspaper. It sits beside the critter's
+ *  button, not inside it, since a link can't be nested in a button. */
+const paperLink = (post: BlogPost) => ({
+  href: post.href,
+  'aria-label': `Read the new post: ${post.title}`,
+  draggable: false,
+  ...(post.external && { target: '_blank', rel: 'noopener' }),
+})
+const PAPER_HIT = 'pointer-events-auto absolute bottom-0 h-9 w-7'
 
 /** One-shot effect layer descriptor (startle hop / crash landing). */
 type Fx = { key: number; type: 'hop' | 'land' | 'shake' | null }
@@ -383,7 +394,7 @@ export function FooterWalker({
   // Hover: stop mid-stride and stare until the cursor leaves.
   const stare = () => {
     const m = machine.current
-    if (m.mode !== 'walk') return
+    if (m.mode !== 'walk' && m.mode !== 'pause') return
     m.resumeAt = STARE
     go('pause')
   }
@@ -448,6 +459,7 @@ export function FooterWalker({
   }
 
   const asleep = mode === 'sleep'
+  const post = seasonal?.slug === NEW_POST ? getNewPost() : null
   const held = mode === 'held'
   // The hover sign that names the day — only while it's calmly on the ground.
   const showDaySign =
@@ -566,6 +578,25 @@ export function FooterWalker({
         </motion.div>
         </motion.div>
       </motion.button>
+
+      {post && (
+        <motion.a
+          {...paperLink(post)}
+          onMouseEnter={() => {
+            setHovering(true)
+            stare()
+          }}
+          onMouseLeave={() => {
+            setHovering(false)
+            unstare()
+          }}
+          // A tap on the paper shouldn't count as waking the critter.
+          onTouchStart={(e) => e.stopPropagation()}
+          style={{ x, y, left: CRITTER_W - 2 }}
+          className={PAPER_HIT}
+          tabIndex={mode === 'gone' ? -1 : 0}
+        />
+      )}
     </div>
   )
 }
@@ -600,21 +631,31 @@ function StaticCritter({ day }: { day: SeasonalDay | null }) {
   const [squint, setSquint] = useState(false)
   const timer = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(timer.current), [])
+  const post = day?.slug === NEW_POST ? getNewPost() : null
   return (
-    <button
-      type="button"
-      aria-label={
-        day ? describe(day) : 'The pixel critter'
-      }
-      title={day?.label}
-      onClick={() => {
-        setSquint(true)
-        window.clearTimeout(timer.current)
-        timer.current = window.setTimeout(() => setSquint(false), 650)
-      }}
-      className="pointer-events-auto absolute bottom-0 cursor-pointer select-none"
-    >
-      <Critter eyes={squint ? 'squint' : 'open'} prop={day?.prop ?? null} />
-    </button>
+    <div className="relative" style={{ width: CRITTER_W }}>
+      <button
+        type="button"
+        aria-label={
+          day ? describe(day) : 'The pixel critter'
+        }
+        title={day?.label}
+        onClick={() => {
+          setSquint(true)
+          window.clearTimeout(timer.current)
+          timer.current = window.setTimeout(() => setSquint(false), 650)
+        }}
+        className="pointer-events-auto absolute bottom-0 cursor-pointer select-none"
+      >
+        <Critter eyes={squint ? 'squint' : 'open'} prop={day?.prop ?? null} />
+      </button>
+      {post && (
+        <a
+          {...paperLink(post)}
+          style={{ left: CRITTER_W - 2 }}
+          className={PAPER_HIT}
+        />
+      )}
+    </div>
   )
 }
