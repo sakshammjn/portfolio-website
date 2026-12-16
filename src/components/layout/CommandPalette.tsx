@@ -113,9 +113,20 @@ export function CommandPalette() {
 
   const commands = useMemo<Command[]>(() => {
     // The critter's calendar — picking a day dresses the footer walker in
-    // that day's outfit (FooterWalker listens for `critter-dress`).
+    // that day's outfit (FooterWalker listens for `critter-dress`). Snow is a
+    // season, not a day, so it gets its own row and event (Footer listens);
+    // it's left out under reduced motion, where the snow never runs.
     if (view === 'days') {
-      return SEASONAL_DAYS.map((d) => ({
+      const snow: Command = {
+        id: 'snow-season',
+        label: 'snow season',
+        hint: 'dec – feb',
+        keywords: 'winter snowfall let it snow december january february',
+        run: () => {
+          window.dispatchEvent(new CustomEvent('critter-snow'))
+        },
+      }
+      const days = SEASONAL_DAYS.map((d) => ({
         id: `day-${d.slug}`,
         label: d.label,
         hint: `${MONTHS[d.month - 1]} ${d.day}`,
@@ -126,6 +137,7 @@ export function CommandPalette() {
           )
         },
       }))
+      return prefersReduced ? days : [snow, ...days]
     }
 
     const jump = (id: string) => {
@@ -183,7 +195,7 @@ export function CommandPalette() {
         id: 'calendar',
         label: 'critter calendar',
         hint: '›',
-        keywords: 'show me days seasonal holidays special outfits dress mascot',
+        keywords: 'show me days seasonal holidays special outfits dress mascot snow winter',
         run: () => {
           setView('days')
           setQuery('')
@@ -253,7 +265,7 @@ export function CommandPalette() {
         },
       },
     ]
-  }, [theme, view])
+  }, [theme, view, prefersReduced])
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -450,7 +462,14 @@ export function CommandPalette() {
                 >
                   <div className="flex gap-5 font-mono text-[10px] uppercase tracking-wider text-fg-faint">
                     <span>↑↓ move</span>
-                    <span>↵ {view === 'days' ? 'dress it' : 'run'}</span>
+                    <span>
+                      ↵{' '}
+                      {view !== 'days'
+                        ? 'run'
+                        : results[selected]?.id === 'snow-season'
+                          ? 'let it snow'
+                          : 'dress it'}
+                    </span>
                     <span>esc {view === 'days' ? 'back' : 'close'}</span>
                   </div>
                   <Critter
