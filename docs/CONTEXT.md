@@ -144,13 +144,14 @@ Site version (top of `src/data/changelog.ts`): **v1.2**
 
 **scripts/**
 - `gen-context.mjs` — Generate docs/CONTEXT.md — a compact, always-current map of this repo for AI sessions, so they can orient without reading all of src/.
+- `headers.mjs` — Security headers: after pre-render, write dist/_headers, the file Cloudflare Pages reads to add HTTP headers to every response.
 - `newsletter.mjs` — Emails newsletter subscribers (via Buttondown) when a new blog post ships.
 - `prerender.mjs` — Pre-render: after vite build, render each page to static HTML and put it inside <div id="root"> of that page's built file (index.html, pr…
 
 ## Scripts & dependencies
 
 - `npm run dev` → `vite`
-- `npm run build` → `tsc -b && vite build && node scripts/prerender.mjs`
+- `npm run build` → `tsc -b && vite build && node scripts/prerender.mjs && node scripts/headers.mjs`
 - `npm run preview` → `vite preview`
 - `npm run lint` → `eslint .`
 - `npm run format` → `prettier --write "src/**/*.{ts,tsx,css}"`
