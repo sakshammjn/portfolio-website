@@ -2,7 +2,7 @@
 
 > Snapshot for the next session. **Rewrite, don't append** — git history keeps the old versions. Keep it under ~60 lines.
 
-**Last updated:** 2026-12-16 — winter snow on the footer line, a "snow season" row in the critter calendar, a Windows fix for the context generator, and a shorter README.
+**Last updated:** 2026-12-16 — the critter now reacts to the footer snow; earlier today: the snow itself, a Windows fix for the context generator, a shorter README.
 
 ## State
 
@@ -12,6 +12,7 @@
 ## Recent changes (newest first)
 
 - **Footer snowfall**: new `src/components/effects/Snowfall.tsx`, mounted in `Footer.tsx` in front of the critter so its feet sink in (every page except the 404). Modelled, at the owner's request, on Antigravity's seasonal snow: soft round flakes at different depths pile into a low, uneven drift — a dusting at first, levelling off at 2.5–7px after a couple of minutes; resets on page load. Tuning constants at the top of the file; colours are `--snow-*` in `index.css` (white on dark, pale ice on light). `FooterWalker` now clips the sleeping critter's feet at the line. Runs 1 December to end of February by the visitor's date (owner's choice; `isSnowSeason` in `lib/seasonal.ts`); `?snow` or the "snow season" row at the top of the ⌘K critter calendar (event `critter-snow`, handled in `Footer.tsx`) turns it on out of season. `Footer` owns the snowing state and passes it to `FooterWalker`. One line in the v1.2 changelog entry.
+- **Critter reacts to the snow**: footprints that fill back in, snow settling on its head, shoulders and ears while it naps (`snowedOn` on `Critter`, drawn under any hat), and a shake that throws it off before it bolts (`shake` mode in `FooterWalker`). `Footer` holds a `SnowHandle` ref (`press`, `puff`) that `Snowfall` fills in and `FooterWalker` calls; it is empty when it is not snowing, so the critter behaves as before. Covered by the existing v1.2 snow line in the changelog.
 - **README rewritten**: short and witty, for visitors to the repo; technical detail stays in `docs/`. Owner reviewed the wording — keep it short.
 - **Context generator fixed on Windows**: `scripts/gen-context.mjs` built paths with backslashes there, so the pre-commit hook dropped the `src/data/` section from `docs/CONTEXT.md` and the CI check failed. It now uses forward slashes on every OS.
 - **Tasks for Omarchy** added to `projects` in `content.ts`, after Ports (Omarchy plugin group): Google Tasks bar panel, repo `sakshammjn/omarchy-tasks`. /projects now lists 8; home unchanged (not Featured). The GitHub profile README cards (other repo) do not include it — owner's call.
