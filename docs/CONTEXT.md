@@ -136,6 +136,11 @@ Site version (top of `src/data/changelog.ts`): **v1.2**
 - `seasonal.ts` — The critter's calendar — on special days the footer walker wears/carries a tiny pixel prop (drawn in wardrobe.tsx) and, on hover, holds u…
 - `useLastShipped.ts` — The most recent public "ship" on GitHub — the repo pushed to most recently, fetched client-side from the repos API (sorted by pushed_at).
 
+**src/data/**
+- `blogFigures.ts` — Words for the blog's interactive figures: timelines, terminal replays, tables, glossaries, quoted tweets and the Omarchy theme picker.
+- `changelog.ts` — The site's release history — rendered at /changelog, versioned in the footer.
+- `content.ts` — Single source of truth for all portfolio content.
+
 **scripts/**
 - `gen-context.mjs` — Generate docs/CONTEXT.md — a compact, always-current map of this repo for AI sessions, so they can orient without reading all of src/.
 - `newsletter.mjs` — Emails newsletter subscribers (via Buttondown) when a new blog post ships.

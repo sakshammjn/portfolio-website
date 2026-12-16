@@ -75,7 +75,8 @@ function walk(dir) {
     .readdirSync(abs, { withFileTypes: true })
     .sort((a, b) => a.name.localeCompare(b.name))
     .flatMap((e) => {
-      const rel = path.join(dir, e.name)
+      // Forward slashes on every OS, so Windows writes the same file as CI.
+      const rel = path.posix.join(dir, e.name)
       return e.isDirectory() ? walk(rel) : [rel]
     })
 }
