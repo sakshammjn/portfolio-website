@@ -50,7 +50,7 @@ Subscribers sign up through the Buttondown form under each post (`Subscribe.tsx`
 
 ## Personality layer (part of the brand — keep it working)
 
-Once-per-session splash (`LoadingSplash`), the pixel critter (`FooterWalker`, `PeekABoo`, `ThemeWipeChaser`; seasonal outfits in `lib/seasonal.ts` + `effects/wardrobe.tsx`), click sparks, tab-title tease, DevTools console greeting (`lib/consoleGreeting.ts`), ⌘K palette. All honour reduced motion.
+Once-per-session splash (`LoadingSplash`), the pixel critter (`FooterWalker`, `PeekABoo`, `ThemeWipeChaser`; seasonal outfits in `lib/seasonal.ts` + `effects/wardrobe.tsx`), December–February snow that piles up on the footer line (`Snowfall`, canvas, gated by `isSnowSeason` in `lib/seasonal.ts`, `?snow` or ⌘K → critter calendar → "snow season" to see it any time; `--snow-*` colours in `index.css`), click sparks, tab-title tease, DevTools console greeting (`lib/consoleGreeting.ts`), ⌘K palette. All honour reduced motion.
 
 ## Gotchas
 
