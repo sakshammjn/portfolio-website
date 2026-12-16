@@ -7,6 +7,7 @@ import {
   type PanInfo,
 } from 'framer-motion'
 import { easeOut } from '@/lib/motion'
+import { getNewPost } from '@/lib/newPost'
 import {
   getSeasonalDay,
   isLateNight,
@@ -35,6 +36,8 @@ import type { SnowHandle } from '@/components/effects/Snowfall'
  *  - on special days it wears/carries the day's pixel prop (lib/seasonal +
  *    wardrobe.tsx), and hovering raises a sign naming the day — most of them
  *    are obscure, so the sign is the reveal
+ *  - for a month after a new blog post it carries a newspaper, and the sign
+ *    gives the title (lib/newPost)
  *  - in snow it leaves footprints, gets snowed on while it naps, and shakes
  *    that off before bolting
  *
@@ -80,6 +83,30 @@ const LATE_NIGHT: SeasonalDay = {
   day: 0,
 }
 
+const NEW_POST = 'new-post'
+
+/** What it has on today: a special day's outfit, else the paper with a new
+ *  post in it, else (late at night) just the nightcap. */
+function todaysOutfit(): SeasonalDay | null {
+  const day = getSeasonalDay()
+  if (day) return day
+  const post = getNewPost()
+  if (!post) return isLateNight() ? LATE_NIGHT : null
+  return {
+    slug: NEW_POST,
+    label: `new post: ${post.title}`,
+    prop: isLateNight() ? 'newspaper-nightcap' : 'newspaper',
+    month: 0,
+    day: 0,
+  }
+}
+
+/** "The pixel critter — …", for screen readers. */
+const describe = (outfit: SeasonalDay) =>
+  outfit.slug === NEW_POST
+    ? `The pixel critter, carrying a newspaper — ${outfit.label}`
+    : `The pixel critter — today is ${outfit.label}`
+
 /** One-shot effect layer descriptor (startle hop / crash landing). */
 type Fx = { key: number; type: 'hop' | 'land' | 'shake' | null }
 
@@ -96,9 +123,7 @@ export function FooterWalker({
   const x = useMotionValue(0)
   const y = useMotionValue(0) // 0 = feet on the line; <0 lifted, >0 dropped low
   const rot = useMotionValue(0) // tumble while airborne
-  const [seasonal, setSeasonal] = useState<SeasonalDay | null>(
-    () => getSeasonalDay() ?? (isLateNight() ? LATE_NIGHT : null),
-  )
+  const [seasonal, setSeasonal] = useState<SeasonalDay | null>(todaysOutfit)
 
   const [mode, setMode] = useState<Mode>('walk')
   const [dir, setDirState] = useState(1)
@@ -438,7 +463,7 @@ export function FooterWalker({
         type="button"
         aria-label={
           seasonal
-            ? `The pixel critter — today is ${seasonal.label}. Click to spook it, or drag it around`
+            ? `${describe(seasonal)}. Click to spook it, or drag it around`
             : 'The pixel critter — click to spook it, or drag it around'
         }
         onClick={spook}
@@ -579,7 +604,7 @@ function StaticCritter({ day }: { day: SeasonalDay | null }) {
     <button
       type="button"
       aria-label={
-        day ? `The pixel critter — today is ${day.label}` : 'The pixel critter'
+        day ? describe(day) : 'The pixel critter'
       }
       title={day?.label}
       onClick={() => {

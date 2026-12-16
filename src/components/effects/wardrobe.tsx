@@ -10,7 +10,8 @@
  * fragments render inside the body group, after the eyes — so masks, shades
  * and the halloween sheet can cover the face.
  *
- * Which day maps to which piece lives in lib/seasonal.ts.
+ * Which day maps to which piece lives in lib/seasonal.ts; the newspaper comes
+ * out for a new blog post instead (lib/newPost.ts).
  */
 
 import type { ReactNode } from 'react'
@@ -54,7 +55,41 @@ const bubble = (inner: ReactNode) => (
   </>
 )
 
+const nightcap = (
+  <>
+    <rect x={10} y={-2} width={24} height={3} className="fill-accent" />
+    <path d="M10 -2 L34 -2 L40 -9 Z" className="fill-accent-soft" />
+    <rect x={39} y={-12} width={5} height={5} className="fill-fg" />
+  </>
+)
+
+/** A folded front page: masthead, ember photo, columns of text. */
+const newspaper = (
+  <>
+    <rect x={58} y={13} width={3} height={16} className="fill-fg-muted" />
+    <rect x={44} y={11} width={15} height={18} className="fill-fg" />
+    <rect x={46} y={13} width={11} height={3} className="fill-ink" />
+    <rect x={46} y={18} width={5} height={5} className="fill-accent" />
+    <g className="fill-fg-muted">
+      <rect x={52} y={18} width={5} height={1} />
+      <rect x={52} y={20} width={5} height={1} />
+      <rect x={52} y={22} width={5} height={1} />
+      <rect x={46} y={25} width={11} height={1} />
+      <rect x={46} y={27} width={8} height={1} />
+    </g>
+  </>
+)
+
 export const WARDROBE = {
+  /* ---- new blog post ------------------------------------------------ */
+  newspaper,
+  'newspaper-nightcap': (
+    <>
+      {nightcap}
+      {newspaper}
+    </>
+  ),
+
   /* ---- shared celebrations ---------------------------------------- */
   party: partyHat,
 
@@ -205,13 +240,7 @@ export const WARDROBE = {
     </>
   ),
 
-  nightcap: (
-    <>
-      <rect x={10} y={-2} width={24} height={3} className="fill-accent" />
-      <path d="M10 -2 L34 -2 L40 -9 Z" className="fill-accent-soft" />
-      <rect x={39} y={-12} width={5} height={5} className="fill-fg" />
-    </>
-  ),
+  nightcap,
 
   pi: (
     <text x={44} y={20} fontSize={18} className="fill-accent font-mono">

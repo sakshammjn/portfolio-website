@@ -133,6 +133,7 @@ Site version (top of `src/data/changelog.ts`): **v1.2**
 - `consoleGreeting.ts` — A tiny console "CLI" for the curious devs and recruiters who pop open DevTools.
 - `markdown.tsx` — A tiny, dependency-free Markdown renderer for the blog reader — enough for essays without pulling in a library: headings (##, ###), bold,…
 - `motion.ts` — Shared motion easing.
+- `newPost.ts` — The post the footer critter delivers: the newest one, for its first 30 days out.
 - `seasonal.ts` — The critter's calendar — on special days the footer walker wears/carries a tiny pixel prop (drawn in wardrobe.tsx) and, on hover, holds u…
 - `useLastShipped.ts` — The most recent public "ship" on GitHub — the repo pushed to most recently, fetched client-side from the repos API (sorted by pushed_at).
 
