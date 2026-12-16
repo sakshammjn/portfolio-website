@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type RefObject } from 'react'
 import { useReducedMotion } from 'framer-motion'
 
 /**
@@ -8,7 +8,8 @@ import { useReducedMotion } from 'framer-motion'
  *
  * The drift is real: it opens as a dusting, every flake that lands adds a
  * small mound where it fell, and it levels off at a few px so it never gets
- * in the way. Colours are the --snow-* properties in index.css (white on ink,
+ * in the way. The critter disturbs it through `handle`: footprints that fill
+ * back in, and the snow it shakes off. Colours are the --snow-* properties in index.css (white on ink,
  * pale ice on paper). One small canvas that only runs while on screen, and
  * not at all for visitors who prefer reduced motion. Footer.tsx mounts it in
  * winter only (isSnowSeason in lib/seasonal).
@@ -24,6 +25,23 @@ interface Flake {
   phase: number
 }
 
+/** Loose snow thrown up by the critter; it falls back into the drift. */
+interface Clump {
+  x: number
+  y: number
+  vx: number
+  vy: number
+  radius: number
+}
+
+/** What the critter can do to the snow. x is in px from the footer's edge. */
+export interface SnowHandle {
+  /** Tread a footprint `width` px wide, centred on x. */
+  press: (x: number, width: number) => void
+  /** Throw off a burst of snow from `above` px over the line. */
+  puff: (x: number, above: number) => void
+}
+
 const PX_PER_FLAKE = 22 // one flake per this much width…
 const MAX_FLAKES = 72 // …up to this many
 const FADE_IN = 0.35 // share of the fall spent fading in
@@ -35,6 +53,9 @@ const DEPTH_MIN = 2.5 // px, full depth in the drift's hollows…
 const DEPTH_MAX = 7 // …and at its crests
 const MOUND = 0.9 // px a landing flake adds at its centre
 const MOUND_REACH = 14 // px either side that it spreads over
+const TRODDEN = 0.2 // share of the depth left in a fresh footprint
+const PUFF = 18 // clumps in a shaken-off burst
+const PUFF_GRAVITY = 260 // px/s²
 
 const rand = (lo: number, hi: number) => lo + Math.random() * (hi - lo)
 
@@ -52,7 +73,11 @@ const makeFlake = (width: number, y: number): Flake => {
   }
 }
 
-export function Snowfall() {
+export function Snowfall({
+  handle,
+}: {
+  handle?: RefObject<SnowHandle | null>
+}) {
   const prefersReduced = useReducedMotion()
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
@@ -65,6 +90,7 @@ export function Snowfall() {
     let width = 0
     let height = 0
     let flakes: Flake[] = []
+    let clumps: Clump[] = []
     let drift: number[] = [] // snow depth in px, one sample per STEP
     let flakeColor = ''
     let driftFill: CanvasGradient | string = ''
@@ -127,6 +153,28 @@ export function Snowfall() {
       }
     }
 
+    const press = (x: number, w: number) => {
+      const from = Math.max(0, Math.ceil((x - w / 2) / STEP))
+      const to = Math.min(drift.length - 1, Math.floor((x + w / 2) / STEP))
+      for (let i = from; i <= to; i++) {
+        drift[i] = Math.min(drift[i], fullDepth(i * STEP) * TRODDEN)
+      }
+    }
+
+    const puff = (x: number, above: number) => {
+      for (let i = 0; i < PUFF; i++) {
+        const side = rand(-1, 1)
+        clumps.push({
+          x: x + side * 15,
+          y: height - above - rand(0, 4),
+          vx: side * rand(30, 80),
+          vy: rand(-75, -20),
+          radius: rand(0.8, 1.7),
+        })
+      }
+    }
+    if (handle) handle.current = { press, puff }
+
     const tick = (t: number) => {
       const dt = Math.min((t - last) / 1000, 0.05)
       last = t
@@ -150,6 +198,21 @@ export function Snowfall() {
         ctx.beginPath()
         ctx.arc(x, f.y, f.radius, 0, Math.PI * 2)
         ctx.fill()
+      })
+
+      ctx.globalAlpha = 0.95
+      clumps = clumps.filter((c) => {
+        c.vy += PUFF_GRAVITY * dt
+        c.x += c.vx * dt
+        c.y += c.vy * dt
+        if (c.y >= height - (drift[Math.round(c.x / STEP)] ?? 0)) {
+          land(c.x)
+          return false
+        }
+        ctx.beginPath()
+        ctx.arc(c.x, c.y, c.radius, 0, Math.PI * 2)
+        ctx.fill()
+        return true
       })
 
       ctx.globalAlpha = 1
@@ -183,12 +246,13 @@ export function Snowfall() {
     io.observe(canvas)
 
     return () => {
+      if (handle) handle.current = null
       ro.disconnect()
       themeObserver.disconnect()
       io.disconnect()
       cancelAnimationFrame(raf)
     }
-  }, [prefersReduced])
+  }, [prefersReduced, handle])
 
   if (prefersReduced) return null
 

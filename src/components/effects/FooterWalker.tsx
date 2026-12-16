@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import {
   animate,
   motion,
@@ -13,7 +13,13 @@ import {
   SEASONAL_DAYS,
   type SeasonalDay,
 } from '@/lib/seasonal'
-import { Critter, CRITTER_W, Sign } from '@/components/effects/Critter'
+import {
+  Critter,
+  CRITTER_H,
+  CRITTER_W,
+  Sign,
+} from '@/components/effects/Critter'
+import type { SnowHandle } from '@/components/effects/Snowfall'
 
 /**
  * The critter's home: pacing the footer's top hairline. Its whole personality
@@ -29,6 +35,8 @@ import { Critter, CRITTER_W, Sign } from '@/components/effects/Critter'
  *  - on special days it wears/carries the day's pixel prop (lib/seasonal +
  *    wardrobe.tsx), and hovering raises a sign naming the day — most of them
  *    are obscure, so the sign is the reveal
+ *  - in snow it leaves footprints, gets snowed on while it naps, and shakes
+ *    that off before bolting
  *
  * Reduced motion falls back to a still critter that squints when clicked.
  */
@@ -37,6 +45,7 @@ type Mode =
   | 'walk'
   | 'pause'
   | 'sleep'
+  | 'shake'
   | 'flee'
   | 'gone'
   | 'held'
@@ -52,6 +61,13 @@ const NIGHT_SLEEP = 8_000 // …much sooner past the visitor's midnight
 const STARE = Number.MAX_SAFE_INTEGER // hover-pause sentinel
 const THROW_AT = 500 // px/s of release speed that counts as a fling
 const GRAVITY = 2600 // px/s²
+const FOOT_W = 8 // px, and the feet sit 20px apart…
+const FEET = [12, 32] // …centred here, from the critter's left edge
+// Prints land one foot-gap apart, so the back foot treads in the front one's
+// prints and the trail stays a row of steps instead of a trench.
+const STRIDE = FEET[1] - FEET[0]
+const SNOWED_ON_AFTER = 2500 // ms asleep before there's snow worth shaking off
+const SHAKE_FOR = 520 // ms
 
 const rand = (lo: number, hi: number) => lo + Math.random() * (hi - lo)
 
@@ -65,9 +81,16 @@ const LATE_NIGHT: SeasonalDay = {
 }
 
 /** One-shot effect layer descriptor (startle hop / crash landing). */
-type Fx = { key: number; type: 'hop' | 'land' | null }
+type Fx = { key: number; type: 'hop' | 'land' | 'shake' | null }
 
-export function FooterWalker({ snowing = false }: { snowing?: boolean }) {
+export function FooterWalker({
+  snowing = false,
+  snow,
+}: {
+  snowing?: boolean
+  /** The snow it walks through; empty whenever it isn't snowing. */
+  snow?: RefObject<SnowHandle | null>
+}) {
   const prefersReduced = useReducedMotion()
   const laneRef = useRef<HTMLDivElement>(null)
   const x = useMotionValue(0)
@@ -87,6 +110,8 @@ export function FooterWalker({ snowing = false }: { snowing?: boolean }) {
     nextPauseAt: 0,
     resumeAt: 0,
     lastInput: 0,
+    sleptAt: 0,
+    lastPrint: 0, // x of the last footprint
     // Airborne physics (the fling).
     vx: 0,
     vy: 0,
@@ -96,14 +121,36 @@ export function FooterWalker({ snowing = false }: { snowing?: boolean }) {
 
   const go = (next: Mode) => {
     machine.current.mode = next
+    if (next === 'sleep') machine.current.sleptAt = performance.now()
     setMode(next)
   }
   const setDir = (d: number) => {
     machine.current.dir = d
     setDirState(d)
   }
-  const playFx = (type: 'hop' | 'land') =>
+  const playFx = (type: 'hop' | 'land' | 'shake') =>
     setFx((f) => ({ key: f.key + 1, type }))
+
+  /** Throw off the snow a nap left on it. False if there was none to speak of. */
+  const shedSnow = () => {
+    const lane = laneRef.current
+    const napped = performance.now() - machine.current.sleptAt
+    if (!snow?.current || !lane || napped < SNOWED_ON_AFTER) return false
+    snow.current.puff(lane.offsetLeft + x.get() + CRITTER_W / 2, CRITTER_H - 6)
+    return true
+  }
+  /** Woken up: shake the snow off first if there is any, then bolt. */
+  const wake = () => {
+    const m = machine.current
+    if (shedSnow()) {
+      m.resumeAt = performance.now() + SHAKE_FOR
+      playFx('shake')
+      go('shake')
+      return
+    }
+    playFx('hop')
+    go('flee')
+  }
 
   // The ⌘K critter calendar dresses the walker in a chosen day's outfit —
   // ta-da hop included — and brings the footer on screen so you see it.
@@ -175,6 +222,11 @@ export function FooterWalker({ snowing = false }: { snowing?: boolean }) {
       } else if (m.mode === 'pause') {
         if (m.resumeAt !== STARE && t - m.lastInput > sleepAfter) go('sleep')
         else if (t >= m.resumeAt) go('walk')
+      } else if (m.mode === 'shake') {
+        if (t >= m.resumeAt) {
+          playFx('hop')
+          go('flee')
+        }
       } else if (m.mode === 'thrown') {
         // Projectile flight: gravity, tumble, a bounce or two, then it
         // dusts off and storms away (or is simply gone, if flung offstage).
@@ -219,6 +271,14 @@ export function FooterWalker({ snowing = false }: { snowing?: boolean }) {
         }
       }
       // sleep / held / falling / gone: position is left alone.
+
+      const onFoot = m.mode === 'walk' || m.mode === 'flee'
+      if (onFoot && Math.abs(x.get() - m.lastPrint) >= STRIDE) {
+        m.lastPrint = x.get()
+        for (const foot of FEET) {
+          snow?.current?.press(lane.offsetLeft + x.get() + foot, FOOT_W)
+        }
+      }
       raf = requestAnimationFrame(tick)
     }
 
@@ -239,8 +299,7 @@ export function FooterWalker({ snowing = false }: { snowing?: boolean }) {
       if (m.mode !== 'sleep') return
       const max = trackWidth()
       setDir(x.get() > max / 2 ? 1 : -1)
-      playFx('hop')
-      go('flee')
+      wake()
     }
     // Any of these both reset the idle timer and can wake a sleeper.
     const onStartleInput = () => {
@@ -277,13 +336,21 @@ export function FooterWalker({ snowing = false }: { snowing?: boolean }) {
 
   const spook = () => {
     const m = machine.current
-    if (m.mode === 'flee' || m.mode === 'gone' || m.mode === 'held') return
-    if (m.mode === 'sleep') {
-      m.lastInput = performance.now()
-    }
+    if (
+      m.mode === 'flee' ||
+      m.mode === 'gone' ||
+      m.mode === 'held' ||
+      m.mode === 'shake'
+    )
+      return
     const lane = laneRef.current
     const max = lane ? lane.clientWidth - CRITTER_W : 0
     setDir(x.get() > max / 2 ? 1 : -1)
+    if (m.mode === 'sleep') {
+      m.lastInput = performance.now()
+      wake()
+      return
+    }
     playFx('hop')
     go('flee')
   }
@@ -305,7 +372,10 @@ export function FooterWalker({ snowing = false }: { snowing?: boolean }) {
   }
 
   // Grab, drop… or fling.
-  const onDragStart = () => go('held')
+  const onDragStart = () => {
+    if (machine.current.mode === 'sleep') shedSnow()
+    go('held')
+  }
   const onDragEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     const m = machine.current
     const lane = laneRef.current
@@ -409,9 +479,19 @@ export function FooterWalker({ snowing = false }: { snowing?: boolean }) {
               ? { y: [0, -9, 0] }
               : fx.type === 'land'
                 ? { scaleY: [0.55, 1.08, 0.96, 1], rotate: [0, -9, 7, -3, 0] }
-                : undefined
+                : fx.type === 'shake'
+                  ? { rotate: [0, -6, 6, -6, 5, -3, 0] }
+                  : undefined
           }
-          transition={{ duration: fx.type === 'land' ? 0.55 : 0.32, ease: easeOut }}
+          transition={{
+            duration:
+              fx.type === 'land'
+                ? 0.55
+                : fx.type === 'shake'
+                  ? SHAKE_FOR / 1000
+                  : 0.32,
+            ease: easeOut,
+          }}
           style={{ transformOrigin: 'bottom center' }}
         >
           {/* Sit lower while asleep. In snow, clip the feet at the footer line so
@@ -427,8 +507,12 @@ export function FooterWalker({ snowing = false }: { snowing?: boolean }) {
           >
             <Critter
               prop={seasonal?.prop ?? null}
+              snowedOn={snowing && asleep}
               eyes={
-                mode === 'flee' || mode === 'thrown' || asleep
+                mode === 'flee' ||
+                mode === 'thrown' ||
+                mode === 'shake' ||
+                asleep
                   ? 'squint'
                   : held
                     ? 'wide'
@@ -445,7 +529,12 @@ export function FooterWalker({ snowing = false }: { snowing?: boolean }) {
                       ? dir * 3
                       : 0
               }
-              blink={mode !== 'flee' && mode !== 'thrown' && !asleep}
+              blink={
+                mode !== 'flee' &&
+                mode !== 'thrown' &&
+                mode !== 'shake' &&
+                !asleep
+              }
               gaze={!held && mode !== 'thrown'}
             />
           </motion.div>

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { profile } from '@/data/content'
 import { CURRENT_VERSION } from '@/data/changelog'
 import { FooterWalker } from '@/components/effects/FooterWalker'
-import { Snowfall } from '@/components/effects/Snowfall'
+import { Snowfall, type SnowHandle } from '@/components/effects/Snowfall'
 import { isSnowSeason } from '@/lib/seasonal'
 
 /**
@@ -16,6 +16,7 @@ import { isSnowSeason } from '@/lib/seasonal'
  */
 export function Footer({ walker = true }: { walker?: boolean }) {
   const footerRef = useRef<HTMLElement>(null)
+  const snow = useRef<SnowHandle>(null) // lets the critter disturb the drift
   const [snowing, setSnowing] = useState(() => isSnowSeason())
 
   // "snow season" in the ⌘K critter calendar: let it snow whatever the month,
@@ -43,9 +44,9 @@ export function Footer({ walker = true }: { walker?: boolean }) {
     >
       {walker && (
         <>
-          <FooterWalker snowing={snowing} />
+          <FooterWalker snowing={snowing} snow={snow} />
           {/* After the walker, so its feet sink into the drift. */}
-          {snowing && <Snowfall />}
+          {snowing && <Snowfall handle={snow} />}
         </>
       )}
       <div className="mx-auto flex max-w-5xl flex-col items-center gap-4 text-center">

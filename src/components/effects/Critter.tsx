@@ -22,6 +22,7 @@ import { WARDROBE, type WardrobeKey } from '@/components/effects/wardrobe'
  *  - `pace`     amble vs the panicked dash · `lean` tilt into travel
  *  - `blink`    ambient blink every few seconds
  *  - `prop`     a pixel accessory on the crown for special days
+ *  - `snowedOn` snow slowly settles on its head, shoulders and ears
  *
  * All motion honours prefers-reduced-motion (gaze/walk/blink freeze).
  */
@@ -38,6 +39,16 @@ const SHELL: Array<[number, number, number, number]> = [
   [10, 3, 1, 2],
 ]
 
+/** Where snow settles: crown, shoulders, ears. Soft shapes, in px. */
+const SNOW_CAPS = [
+  'M7.5 .5 Q8 -3 13 -3.5 Q18 -5.5 23 -4.5 Q28 -5 31 -3.5 Q36 -3 36.5 .5 Z',
+  'M3.5 4.5 Q4 2 8 2 V4.5 Z',
+  'M40.5 4.5 Q40 2 36 2 V4.5 Z',
+  'M-.5 12.5 Q0 10 4 10 V12.5 Z',
+  'M44.5 12.5 Q44 10 40 10 V12.5 Z',
+]
+const SNOW_CAP_SECONDS = 20 // to settle fully
+
 export interface CritterProps {
   /** Rendered width in px; height follows the 44:36 body ratio. */
   size?: number
@@ -53,6 +64,8 @@ export interface CritterProps {
   blink?: boolean
   /** A little something worn/carried on special days (see wardrobe.tsx). */
   prop?: WardrobeKey | null
+  /** Snow builds up on it for as long as this stays true. */
+  snowedOn?: boolean
   className?: string
 }
 
@@ -66,6 +79,7 @@ export function Critter({
   lean = 0,
   blink = false,
   prop = null,
+  snowedOn = false,
   className,
 }: CritterProps) {
   const prefersReduced = useReducedMotion()
@@ -197,6 +211,24 @@ export function Critter({
             </motion.g>
           </motion.g>
         )}
+
+        {/* Under the wardrobe piece, so a hat sits on top of the snow. */}
+        {snowedOn &&
+          SNOW_CAPS.map((d) => (
+            <motion.path
+              key={d}
+              d={d}
+              shapeRendering="auto"
+              initial={{ scaleY: 0 }}
+              animate={{ scaleY: 1 }}
+              transition={{ duration: SNOW_CAP_SECONDS, ease: 'linear' }}
+              style={{
+                fill: 'var(--snow-crest)',
+                transformBox: 'fill-box',
+                transformOrigin: '50% 100%',
+              }}
+            />
+          ))}
 
         {/* The day's wardrobe piece — drawn after the eyes so masks, shades
             and the halloween sheet can sit over the face. */}
