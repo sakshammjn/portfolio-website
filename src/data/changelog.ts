@@ -24,7 +24,7 @@ export const releases: Release[] = [
       'the whole site is lighter, steadier and more responsive',
       'a revamped home page with a new writing section',
       'a new projects page',
-      "snow on the footer from december to february — or any time from ⌘k → 'critter calendar' → 'snow season'",
+      'it snows on the footer all winter',
     ],
   },
   {
