@@ -15,6 +15,11 @@
  *   github-contributions-api.jogruber.de       contribution grid (ContribGraph)
  *   api.dictionaryapi.dev                      "define" in SelectionTools
  *   buttondown.com                             newsletter form (Subscribe)
+ *   static.cloudflareinsights.com / cloudflareinsights.com
+ *                                              Cloudflare Web Analytics, which
+ *                                              Cloudflare injects into the page
+ *                                              for real browsers only (curl
+ *                                              never sees it)
  * Cloudflare's email-protection script loads from /cdn-cgi on this origin,
  * so 'self' already covers it.
  */
@@ -53,13 +58,13 @@ for (const file of htmlFiles(dist)) {
 
 const csp = [
   "default-src 'self'",
-  `script-src 'self' ${[...hashes].join(' ')}`.trim(),
+  `script-src 'self' https://static.cloudflareinsights.com ${[...hashes].join(' ')}`.trim(),
   // 'unsafe-inline' for styles only: the pre-rendered HTML carries
   // style="" attributes (React inline styles, Framer Motion's first frame).
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data:",
-  "connect-src 'self' https://api.github.com https://github-contributions-api.jogruber.de https://api.dictionaryapi.dev",
+  "connect-src 'self' https://api.github.com https://github-contributions-api.jogruber.de https://api.dictionaryapi.dev https://cloudflareinsights.com",
   "form-action 'self' https://buttondown.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
