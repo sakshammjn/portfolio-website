@@ -92,6 +92,11 @@ html.dark {
 
   /* Dotted-grid backdrop tuning */
   --dot: #ffffff0a;
+
+  /* Footer snow (Snowfall.tsx): falling flakes, then the drift top to bottom */
+  --snow-flake: #f2f6fa;
+  --snow-crest: #f2f6fa;
+  --snow-base: #94a3af;
 }
 
 html.light {
@@ -107,6 +112,11 @@ html.light {
   --color-line: #1a191614;
 
   --dot: #1a191612;
+
+  /* White snow would vanish on paper, so it turns to pale ice. */
+  --snow-flake: #8fa9c9;
+  --snow-crest: #d2e3f5;
+  --snow-base: #a9c2df;
 }
 
 /* ------------------------------------------------------------------ *

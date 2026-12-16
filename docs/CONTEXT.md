@@ -104,6 +104,7 @@ Site version (top of `src/data/changelog.ts`): **v1.2**
 - `LoadingSplash.tsx` — First-paint splash that echoes the landing page: the monogram framed in ember braces in the hero's Clash Display face and a thin accent l…
 - `PeekABoo.tsx` — Peek-a-boo: every so often the critter's head pokes up over a chapter's hairline rule while you read, glancing around — and the instant y…
 - `SkillMarquee.tsx` — An edge-faded band of skills that drifts on its own but responds to scroll: scrolling down nudges it left→right, scrolling up right→left,…
+- `Snowfall.tsx` — Snow over the footer's top hairline: soft flakes drift down at different depths and pile into a low, uneven drift the critter wades through.
 - `TabTease.tsx` — Swaps the browser-tab title to a random playful nudge when the visitor switches away, and restores the real title the moment they come back.
 - `ThemeWipeChaser.tsx` — Theme-switch flourish: the moment the diagonal wipe finishes painting the new palette, the critter comes tearing across the screen in the…
 - `wardrobe.tsx` — The critter's wardrobe — one tiny pixel accessory per special day.
@@ -134,11 +135,6 @@ Site version (top of `src/data/changelog.ts`): **v1.2**
 - `motion.ts` — Shared motion easing.
 - `seasonal.ts` — The critter's calendar — on special days the footer walker wears/carries a tiny pixel prop (drawn in wardrobe.tsx) and, on hover, holds u…
 - `useLastShipped.ts` — The most recent public "ship" on GitHub — the repo pushed to most recently, fetched client-side from the repos API (sorted by pushed_at).
-
-**src/data/**
-- `blogFigures.ts` — Words for the blog's interactive figures: timelines, terminal replays, tables, glossaries, quoted tweets and the Omarchy theme picker.
-- `changelog.ts` — The site's release history — rendered at /changelog, versioned in the footer.
-- `content.ts` — Single source of truth for all portfolio content.
 
 **scripts/**
 - `gen-context.mjs` — Generate docs/CONTEXT.md — a compact, always-current map of this repo for AI sessions, so they can orient without reading all of src/.

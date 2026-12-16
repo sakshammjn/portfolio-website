@@ -67,7 +67,7 @@ const LATE_NIGHT: SeasonalDay = {
 /** One-shot effect layer descriptor (startle hop / crash landing). */
 type Fx = { key: number; type: 'hop' | 'land' | null }
 
-export function FooterWalker() {
+export function FooterWalker({ snowing = false }: { snowing?: boolean }) {
   const prefersReduced = useReducedMotion()
   const laneRef = useRef<HTMLDivElement>(null)
   const x = useMotionValue(0)
@@ -414,9 +414,14 @@ export function FooterWalker() {
           transition={{ duration: fx.type === 'land' ? 0.55 : 0.32, ease: easeOut }}
           style={{ transformOrigin: 'bottom center' }}
         >
-          {/* Sit lower while asleep. */}
+          {/* Sit lower while asleep. In snow, clip the feet at the footer line so
+              it nestles into the snow instead of poking out below it. */}
           <motion.div
-            animate={{ y: asleep ? 5 : 0, scaleY: asleep ? 0.9 : 1 }}
+            animate={{
+              y: asleep ? 5 : 0,
+              scaleY: asleep ? 0.9 : 1,
+              clipPath: `inset(-60px -60px ${asleep && snowing ? 5.5 : -4}px -60px)`,
+            }}
             transition={{ type: 'spring', stiffness: 260, damping: 20 }}
             style={{ transformOrigin: 'bottom center' }}
           >

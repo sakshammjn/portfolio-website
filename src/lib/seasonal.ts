@@ -130,6 +130,18 @@ export function isLateNight(now: Date = new Date()): boolean {
   return h >= 21 || h < 6
 }
 
+/** Snow on the footer line (Snowfall.tsx): 1 December to the end of February,
+ *  by the visitor's own date. `?snow` previews it the rest of the year. */
+export function isSnowSeason(now: Date = new Date()): boolean {
+  try {
+    if (new URLSearchParams(window.location.search).has('snow')) return true
+  } catch {
+    /* no window (pre-render) — fall through to the date */
+  }
+  const month = now.getMonth() // 0 = January
+  return month === 11 || month <= 1
+}
+
 export function getSeasonalDay(now: Date = new Date()): SeasonalDay | null {
   // URL preview: any query key matching a slug wins (e.g. `?bee-day`).
   try {
