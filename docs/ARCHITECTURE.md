@@ -7,13 +7,15 @@ How the site works and why. For *what* exists (routes, sections, files) see the 
 - Live at **https://sakshammjn.dev**, served by Cloudflare, which builds and deploys **every push to `main`** with `npm run build` → `dist/`. There is no other deploy path (the old `gh-pages` script and branch were removed: those pushes skewed "last shipped" and duplicated the site).
 - The domain is hard-coded in `index.html` (canonical, OG/Twitter, JSON-LD), `SITE` in `vite.config.ts`, and `public/robots.txt`. Change all of them together.
 - `public/_redirects` deliberately has **no SPA catch-all**: each route has its own HTML file, and unknown paths get `404.html` with a real 404 status.
+- **Security headers** come from `dist/_headers`, which `scripts/headers.mjs` writes at the end of every build (there is no `public/_headers`). It sends a Content-Security-Policy, HSTS, `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy` and a `Permissions-Policy`; Cloudflare itself already adds `nosniff` and `Referrer-Policy`. The CSP allows the inline theme script in `index.html` by its SHA-256 hash, recomputed from the built pages each build, so editing that script needs no manual step. **A new outside host** (font, API, embed, form target) must be added to the CSP in `scripts/headers.mjs`, or browsers block it silently.
 
 ## A request, start to finish
 
-1. **Build time** (`npm run build` = `tsc -b && vite build && node scripts/prerender.mjs`):
+1. **Build time** (`npm run build` = `tsc -b && vite build && node scripts/prerender.mjs && node scripts/headers.mjs`):
    - `vite.config.ts` plugin **`generate-rss`** emits `rss.xml` from `blogPosts`.
    - Plugin **`route-heads`** copies the built `index.html` per route (`projects.html`, `blogs.html`, `blogs/<slug>.html`, `changelog.html`), swapping in each page's title, description, canonical, OG/Twitter tags and JSON-LD; it also emits `404.html` (noindex) and `sitemap.xml` from the same `routeHeads` list. Blog posts are added automatically; a new non-post route must be added to `routeHeads` by hand.
    - **`scripts/prerender.mjs`** loads `src/entry-server.tsx` through Vite's SSR loader and renders every route (`/`, `/projects`, `/blogs`, `/changelog`, each post) with `renderToString` into that page's `<div id="root">`, so crawlers and link previews get real text. A page that throws is skipped with a warning and ships empty — check the build log.
+   - **`scripts/headers.mjs`** hashes the inline scripts in the built pages and writes `dist/_headers` (see Hosting & deploy).
 2. **In the browser**: `src/main.tsx` calls `resolveRoute(location.pathname)` from **`src/routes.tsx`** — the single router, shared with the pre-render so both always agree — then `createRoot(...).render()` replaces the pre-rendered markup (no hydration; browser-only effects like the clock and theme just run normally).
    - Each page is a dynamic `import()` (`App`, `pages/ProjectsList`, `pages/BlogList`, `pages/BlogPost`, `pages/Changelog`), so the home page never downloads the blog reader.
    - Post bodies are `src/data/posts/<slug>.md`, loaded via `import.meta.glob` — one small chunk per post.

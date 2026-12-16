@@ -2,7 +2,7 @@
 
 > Snapshot for the next session. **Rewrite, don't append** — git history keeps the old versions. Keep it under ~60 lines.
 
-**Last updated:** 2026-12-16 — the footer critter carries a newspaper for 30 days after a new post; earlier today: footer snow and the critter reacting to it, a Windows fix for the context generator, a shorter README.
+**Last updated:** 2026-12-16 — security headers (CSP, HSTS and more) generated at build time; earlier today: the critter's newspaper for new posts, footer snow and the critter reacting to it, a Windows fix for the context generator, a shorter README.
 
 ## State
 
@@ -11,6 +11,7 @@
 
 ## Recent changes (newest first)
 
+- **Security headers**: `scripts/headers.mjs` runs last in `npm run build` and writes `dist/_headers` for Cloudflare: CSP (inline theme script allowed by SHA-256 hash, recomputed each build; outside hosts = Google Fonts, api.github.com, jogruber contributions proxy, api.dictionaryapi.dev, buttondown.com form), HSTS 1 year + includeSubDomains (no preload), X-Frame-Options DENY, COOP same-origin, Permissions-Policy. Tested with a local server that applies `_headers`: all 9 pages + 404 load in headless Chrome with 0 CSP errors; a deliberately broken policy produced 5 errors, so the check is real. Not tested by hand: the dictionary "define" lookup and a newsletter signup — try both after deploy. No changelog entry yet (owner's call: v1.2.1 or skip).
 - **Footer snowfall**: new `src/components/effects/Snowfall.tsx`, mounted in `Footer.tsx` in front of the critter so its feet sink in (every page except the 404). Modelled, at the owner's request, on Antigravity's seasonal snow: soft round flakes at different depths pile into a low, uneven drift — a dusting at first, levelling off at 2.5–7px after a couple of minutes; resets on page load. Tuning constants at the top of the file; colours are `--snow-*` in `index.css` (white on dark, pale ice on light). `FooterWalker` now clips the sleeping critter's feet at the line. Runs 1 December to end of February by the visitor's date (owner's choice; `isSnowSeason` in `lib/seasonal.ts`); `?snow` or the "snow season" row at the top of the ⌘K critter calendar (event `critter-snow`, handled in `Footer.tsx`) turns it on out of season. `Footer` owns the snowing state and passes it to `FooterWalker`. One line in the v1.2 changelog entry.
 - **Critter delivers new posts**: for 30 days after the newest post's `published` date (`src/lib/newPost.ts`) it carries a newspaper (`newspaper` in `wardrobe.tsx`, plus a nightcap version late at night) and the hover sign gives the title. The paper is a link to the post (laid over it, beside the critter's button); clicking the critter itself still spooks it. Special days win over it. Automatic for future posts as long as `published` is set; `?new-post` previews it. Not in the changelog.
 - **Critter reacts to the snow**: footprints that fill back in, snow settling on its head, shoulders and ears while it naps (`snowedOn` on `Critter`, drawn under any hat), and a shake that throws it off before it bolts (`shake` mode in `FooterWalker`). `Footer` holds a `SnowHandle` ref (`press`, `puff`) that `Snowfall` fills in and `FooterWalker` calls; it is empty when it is not snowing, so the critter behaves as before. Covered by the existing v1.2 snow line in the changelog.
@@ -27,6 +28,7 @@
 
 ## Decisions (don't undo)
 
+- CSP is **generated**, not a fixed `public/_headers`, so the theme-script hash can't go stale. New outside hosts go in `scripts/headers.mjs`.
 - Project categories are **tags, not filters** — no filter, dropdown or grouping UI on /projects, on purpose. One honest list.
 - Home Projects shows **only `category: 'Featured'`** (the best two); everything else lives on /projects.
 - The /projects change went into the **existing v1.2** changelog entry by choice — not a v1.3.
@@ -37,7 +39,6 @@
 
 ## Next / ideas (owner deferred)
 
-- **Security headers** (v1.2.1 or next release): `public/_headers` with CSP, frame-ancestors/X-Frame-Options, HSTS, Permissions-Policy. Live site sends only nosniff + referrer-policy. CSP must allow Google Fonts, api.github.com, github-contributions-api.jogruber.de, the Buttondown form action and the inline theme/JSON-LD scripts — test every page after.
 - Aspire demo/screen recording link when available.
 - A "Now" line (what I'm learning/building this month).
 - First Lab demo (post-quantum key exchange).
